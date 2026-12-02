@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+QoKOz1ZS7W/RdcX3+NZNYFq7+mCjmDvOk6sgmX+tCY='; style-src 'sha256-8ZP6mba1POhgXKDuSQ0CXqOq6aor4r1ycHcuwzp6+dE='; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'"><title>Creator Studio catalog verification</title><style>:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#15151a;color:#f2eadc}*{box-sizing:border-box}body{margin:0 auto;padding:12px;max-width:56rem}header,section,form{background:#222129;border:1px solid #514b48;border-radius:12px;padding:16px;min-width:0}main{display:grid;gap:12px;margin-top:12px}h1,h2,h3,p,dd,small{overflow-wrap:anywhere}h1,h2,h3{line-height:1.25;margin-top:0}.eyebrow{color:#dfb879}label{display:block;margin:10px 0}input,select,button{font:inherit;min-height:44px;max-width:100%;border:1px solid #827461;border-radius:6px;background:#302e35;color:inherit;padding:8px 12px}input,select{width:100%;display:block;margin-top:4px}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button[aria-pressed=true]{border:2px solid #dfb879;background:#3c3328}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f2cc89;outline-offset:2px}.catalog-results{list-style:none;padding:0;display:grid;gap:8px}.catalog-results button{display:block;text-align:left;width:100%;overflow-wrap:anywhere}.catalog-results small{display:block;color:#d3c5ac}.catalog-paging{display:flex;gap:8px;flex-wrap:wrap}dd{margin:0 0 8px 12px}@media(min-width:720px){main{grid-template-columns:1fr 1fr}form{grid-column:2}}
+
+#report{width:100%;min-height:12rem;font:inherit} [hidden]{display:none!important}
+</style></head>
+<body><header><p class="eyebrow">Isolated verification · test data only</p><h1>Creator Studio</h1><p id="instructions" aria-live="polite">Loading catalog check…</p><p id="verification-status" role="status"></p><p>If you get stuck, copy the report or refresh to restart the temporary test.</p><button id="copy" type="button" hidden>Copy verification report (including partial results)</button><textarea id="report" aria-label="Verification report" readonly hidden></textarea></header><main id="catalog"></main><script>"use strict";
+const AGA_BUILD={"sourceRevision":"c342914a122343bf62d574dc3bcdc851bb66da61","compiledSha256":{"packages/content-schema/src/registry.js":"de36cb85dec0eea33b8dbe8bd34f6231ec84deb7c52e28f852fd7663209b5b5a","packages/validation/src/catalog-graph.js":"f9797d7d9a6a09cc5441fec53a2a3e0bf96e590efbef478dfbbf27335d78e206","packages/validation/src/content-diff.js":"2e870713f73056dc64227ca67275b670baf9d31ff2dfeddd32cca5888beab1f3","packages/validation/src/content-revisions.js":"24a46d8abc49f6a1767b4b8fa7ff112d6b86a9be4a77c3c3cc0cbbdd70f2fe46","apps/creator-studio/src/catalog-browser.js":"eebf7f96b2926753b46c24c1fd5b5ad2b23d479c3f705653f2acf44f14ee7e91","apps/creator-studio/src/catalog-preview.js":"afd3d40e22904447bfb8654fc7124d933df06e44a8eaf45f4c9663c1c11f9458"},"runnerSha256":"13960b95b7ff64a0a599fe63e790047e5916989dc76c4510aa942bd226df20d7","templateSha256":"aa3817c7ded7932aa2c7e4490db8d92e4f4b148c1e26800f3ddb11ad95574372","styleSha256":"f193fa99b6b53ce8605ca0ee490d025ea3aae9aa2be2bd7270772ec33a7af9d1","id":"3bcc93f74a3a7c36299a09e6d01c123519ec3ff14ce67fb63f73eab6c79f6ca4"};
+(()=>{const modules=Object.create(null);
+modules["packages/content-schema/src/registry.js"]=(()=>{
+const segment = /^[a-z][a-z0-9-]{0,31}$/;
+const idPattern = /^[a-z][a-z0-9-]{0,31}:[a-z][a-z0-9-]{0,31}:[a-z][a-z0-9-]{0,63}$/;
+const fieldName = /^[a-z][a-zA-Z0-9]{0,31}$/;
+const reserved = new Set(['constructor', 'prototype', '__proto__']);
+function isDefinitionId(value) {
+    return typeof value === 'string' && idPattern.test(value);
+}
+function plain(value) {
+    if (!value || typeof value !== 'object' || ![null, Object.prototype].includes(Object.getPrototypeOf(value)))
+        throw new TypeError('Expected plain record');
+    const result = Object.create(null);
+    for (const key of Reflect.ownKeys(value)) {
+        if (typeof key !== 'string' || reserved.has(key))
+            throw new TypeError('Invalid record key');
+        const desc = Object.getOwnPropertyDescriptor(value, key);
+        if (!desc || !('value' in desc) || !desc.enumerable)
+            throw new TypeError('Expected enumerable data property');
+        result[key] = desc.value;
+    }
+    return result;
+}
+function exact(record, keys) {
+    if (Object.keys(record).length !== keys.length || keys.some(k => !Object.hasOwn(record, k)))
+        throw new TypeError('Unexpected or missing field');
+}
+function array(value, max) {
+    if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype || value.length > max || Reflect.ownKeys(value).length !== value.length + 1)
+        throw new TypeError('Invalid array');
+    const result = [];
+    for (let i = 0; i < value.length; i++) {
+        const desc = Object.getOwnPropertyDescriptor(value, String(i));
+        if (!desc || !('value' in desc))
+            throw new TypeError('Invalid array element');
+        result.push(desc.value);
+    }
+    return result;
+}
+function readRule(input) {
+    const r = plain(input);
+    if (typeof r.name !== 'string' || !fieldName.test(r.name) || reserved.has(r.name))
+        throw new TypeError('Invalid field name');
+    if (r.type === 'ref' || r.type === 'refs') {
+        exact(r, ['name', 'type', 'target', 'edge']);
+        if (typeof r.target !== 'string' || !segment.test(r.target) || (r.edge !== 'dependency' && r.edge !== 'link'))
+            throw new TypeError('Invalid reference rule');
+        return Object.freeze({ name: r.name, type: r.type, target: r.target, edge: r.edge });
+    }
+    exact(r, ['name', 'type']);
+    if (r.type !== 'text' && r.type !== 'integer' && r.type !== 'boolean')
+        throw new TypeError('Unknown field type');
+    return Object.freeze({ name: r.name, type: r.type });
+}
+function readSchema(input) {
+    const r = plain(input);
+    exact(r, ['kind', 'version', 'fields']);
+    if (typeof r.kind !== 'string' || !segment.test(r.kind) || typeof r.version !== 'number' || !Number.isSafeInteger(r.version) || r.version < 1)
+        throw new TypeError('Invalid schema identity');
+    const fields = array(r.fields, 64).map(readRule);
+    if (new Set(fields.map(f => f.name)).size !== fields.length)
+        throw new TypeError('Duplicate schema field');
+    return Object.freeze({ kind: r.kind, version: r.version, fields: Object.freeze(fields) });
+}
+function readValue(rule, value) {
+    if (rule.type === 'text' && typeof value === 'string' && value.length <= 4096 && value.trim().length > 0)
+        return value;
+    if (rule.type === 'integer' && typeof value === 'number' && Number.isSafeInteger(value))
+        return value;
+    if (rule.type === 'boolean' && typeof value === 'boolean')
+        return value;
+    if (rule.type === 'ref' || rule.type === 'refs') {
+        const check = (v) => {
+            if (!isDefinitionId(v) || v.split(':')[1] !== rule.target)
+                throw new TypeError('Invalid reference: ' + rule.name);
+            return v;
+        };
+        if (rule.type === 'ref')
+            return check(value);
+        const refs = array(value, 256).map(check);
+        if (new Set(refs).size !== refs.length)
+            throw new TypeError('Duplicate reference: ' + rule.name);
+        return Object.freeze(refs);
+    }
+    throw new TypeError('Invalid field: ' + rule.name);
+}
+/** Schemas are installed by trusted engine modules; content only supplies data. */
+function createSchemaRegistry(inputs) {
+    const schemas = new Map();
+    for (const input of array(inputs, 256)) {
+        const schema = readSchema(input);
+        const key = schema.kind + ':' + schema.version;
+        if (schemas.has(key))
+            throw new TypeError('Duplicate schema: ' + key);
+        schemas.set(key, schema);
+    }
+    for (const schema of schemas.values())
+        for (const rule of schema.fields) {
+            if ((rule.type === 'ref' || rule.type === 'refs') && ![...schemas.values()].some(s => s.kind === rule.target))
+                throw new TypeError('Unknown target kind: ' + rule.target);
+        }
+    function parse(input) {
+        const r = plain(input);
+        exact(r, ['id', 'kind', 'version', 'fields']);
+        if (!isDefinitionId(r.id) || typeof r.kind !== 'string' || r.id.split(':')[1] !== r.kind || typeof r.version !== 'number' || !Number.isSafeInteger(r.version))
+            throw new TypeError('Invalid definition identity');
+        const schema = schemas.get(r.kind + ':' + r.version);
+        if (!schema)
+            throw new TypeError('Unsupported schema version or kind');
+        const values = plain(r.fields);
+        exact(values, schema.fields.map(f => f.name));
+        const fields = Object.create(null);
+        for (const rule of schema.fields)
+            fields[rule.name] = readValue(rule, values[rule.name]);
+        return Object.freeze({ id: r.id, kind: r.kind, version: r.version, fields: Object.freeze(fields) });
+    }
+    function parseCatalog(input) {
+        const seen = new Set();
+        return Object.freeze(array(input, 10000).map(raw => {
+            const def = parse(raw);
+            if (seen.has(def.id))
+                throw new TypeError('Duplicate definition: ' + def.id);
+            seen.add(def.id);
+            return def;
+        }));
+    }
+    return Object.freeze({ parse, parseCatalog, schema: (kind, version) => schemas.get(kind + ':' + version) });
+}
+
+return Object.freeze({isDefinitionId,createSchemaRegistry});
+})();
+modules["packages/validation/src/catalog-graph.js"]=(()=>{
+const EMPTY = Object.freeze([]);
+const MAX_EDGES = 100000;
+/** Validate a complete catalog; references marked link may form navigation cycles. */
+function analyzeCatalog(registry, input) {
+    const definitions = registry.parseCatalog(input);
+    const ids = new Set(definitions.map(d => d.id));
+    const inbound = new Map();
+    const dependencies = new Map();
+    const issues = [];
+    const edges = [];
+    for (const def of [...definitions].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)) {
+        const schema = registry.schema(def.kind, def.version);
+        if (!schema)
+            throw new TypeError('Schema unavailable');
+        const deps = [];
+        dependencies.set(def.id, deps);
+        for (const rule of schema.fields) {
+            if (rule.type !== 'ref' && rule.type !== 'refs')
+                continue;
+            const value = def.fields[rule.name];
+            const targets = typeof value === 'string' ? [value] : value;
+            if (!Array.isArray(targets))
+                throw new TypeError('Reference value unavailable');
+            for (const to of targets) {
+                if (edges.length >= MAX_EDGES)
+                    throw new RangeError('Catalog edge limit exceeded');
+                const edge = Object.freeze({ from: def.id, to, field: rule.name, mode: rule.edge });
+                edges.push(edge);
+                const incoming = inbound.get(to) ?? [];
+                incoming.push(edge);
+                inbound.set(to, incoming);
+                if (!ids.has(to))
+                    issues.push(Object.freeze({ code: 'missing-reference', edge }));
+                else if (rule.edge === 'dependency')
+                    deps.push(to);
+            }
+        }
+    }
+    // Iterative depth-first traversal avoids overflowing the JavaScript call stack.
+    const finished = new Set();
+    const active = new Map();
+    const stack = [];
+    function push(id) { active.set(id, stack.length); stack.push({ id, next: 0 }); }
+    for (const root of [...ids].sort()) {
+        if (finished.has(root))
+            continue;
+        push(root);
+        while (stack.length) {
+            const frame = stack[stack.length - 1];
+            const next = dependencies.get(frame.id)[frame.next++];
+            if (next === undefined) {
+                active.delete(frame.id);
+                finished.add(frame.id);
+                stack.pop();
+                continue;
+            }
+            const index = active.get(next);
+            if (index !== undefined) {
+                issues.push(Object.freeze({ code: 'dependency-cycle', path: Object.freeze([...stack.slice(index).map(f => f.id), next]) }));
+                // One concrete cycle suffices to reject the catalog. Missing references are all reported.
+                stack.length = 0;
+                break;
+            }
+            if (!finished.has(next))
+                push(next);
+        }
+        if (active.size)
+            break;
+    }
+    for (const list of inbound.values())
+        Object.freeze(list);
+    function referencesTo(id) { return inbound.get(id) ?? EMPTY; }
+    function affectedBy(id) {
+        const seen = new Set([id]);
+        const queue = [id];
+        for (let i = 0; i < queue.length; i++)
+            for (const edge of referencesTo(queue[i])) {
+                if (!seen.has(edge.from)) {
+                    seen.add(edge.from);
+                    queue.push(edge.from);
+                }
+            }
+        return Object.freeze(queue.slice(1).sort());
+    }
+    return Object.freeze({ valid: issues.length === 0, definitions, edges: Object.freeze(edges), issues: Object.freeze(issues), referencesTo, affectedBy });
+}
+
+return Object.freeze({analyzeCatalog});
+})();
+modules["packages/validation/src/content-diff.js"]=(()=>{
+const {analyzeCatalog}=modules["packages/validation/src/catalog-graph.js"];
+function diffCatalog(registry, before, after) {
+    const a = new Map(registry.parseCatalog(before).map(d => [d.id, d]));
+    const b = new Map(registry.parseCatalog(after).map(d => [d.id, d]));
+    const added = [], removed = [], unchanged = [], changed = [];
+    for (const id of [...new Set([...a.keys(), ...b.keys()])].sort()) {
+        const old = a.get(id), next = b.get(id);
+        if (!old) {
+            added.push(id);
+            continue;
+        }
+        if (!next) {
+            removed.push(id);
+            continue;
+        }
+        const fields = [...new Set([...Object.keys(old.fields), ...Object.keys(next.fields)])].sort().filter(k => JSON.stringify(old.fields[k]) !== JSON.stringify(next.fields[k]));
+        if (old.version !== next.version || fields.length)
+            changed.push(Object.freeze({ id, versionChanged: old.version !== next.version, fields: Object.freeze(fields) }));
+        else
+            unchanged.push(id);
+    }
+    return Object.freeze({ added: Object.freeze(added), removed: Object.freeze(removed), changed: Object.freeze(changed), unchanged: Object.freeze(unchanged) });
+}
+function inspect(registry, input, id) {
+    const graph = analyzeCatalog(registry, input);
+    const definition = graph.definitions.find(d => d.id === id);
+    if (!definition)
+        throw new RangeError('Unknown definition');
+    return { definition, direct: graph.referencesTo(id), affected: graph.affectedBy(id) };
+}
+/** Display-name changes preserve identity; no implicit ID remapping. */
+function previewRename(registry, input, id, name) {
+    const { definition, direct, affected } = inspect(registry, input, id);
+    const rule = registry.schema(definition.kind, definition.version)?.fields.find(r => r.name === 'name');
+    if (rule?.type !== 'text')
+        throw new TypeError('Definition has no name field');
+    const next = registry.parse({ ...definition, fields: { ...definition.fields, name } });
+    return Object.freeze({ before: definition, after: next, direct, affected });
+}
+/** Any inbound reference, including a navigation link, prevents retirement. */
+function previewRetire(registry, input, id) {
+    const { definition, direct, affected } = inspect(registry, input, id);
+    return Object.freeze({ definition, direct, affected, allowed: direct.length === 0 });
+}
+
+return Object.freeze({diffCatalog,previewRename,previewRetire});
+})();
+modules["packages/validation/src/content-revisions.js"]=(()=>{
+const {analyzeCatalog}=modules["packages/validation/src/catalog-graph.js"];
+const {previewRetire}=modules["packages/validation/src/content-diff.js"];
+const revisionPattern = /^rev-[a-z0-9][a-z0-9-]{0,62}$/;
+function sorted(definitions) {
+    return Object.freeze([...definitions].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+function createPublishedRevision(registry, id, input) {
+    if (typeof id !== 'string' || !revisionPattern.test(id))
+        throw new TypeError('Invalid revision ID');
+    const graph = analyzeCatalog(registry, input);
+    if (!graph.valid)
+        throw new TypeError('Published revision must have valid references');
+    return Object.freeze({ id, definitions: sorted(graph.definitions) });
+}
+/** In-memory draft session. Only explicit, revision-checked edits change the draft. */
+function createDraft(registry, source, restored) {
+    const base = createPublishedRevision(registry, source.id, source.definitions);
+    let current = Object.freeze({ baseId: base.id, generation: 0, definitions: base.definitions, archived: Object.freeze([]) });
+    if (restored !== undefined) {
+        if (!restored || typeof restored !== 'object' || ![Object.prototype, null].includes(Object.getPrototypeOf(restored)) || Reflect.ownKeys(restored).length !== 4)
+            throw new TypeError('Invalid draft snapshot');
+        const values = Object.create(null);
+        for (const key of ['baseId', 'generation', 'definitions', 'archived']) {
+            const d = Object.getOwnPropertyDescriptor(restored, key);
+            if (!d || !d.enumerable || !('value' in d))
+                throw new TypeError('Invalid draft snapshot field');
+            values[key] = d.value;
+        }
+        if (values.baseId !== base.id || typeof values.generation !== 'number' || !Number.isSafeInteger(values.generation) || values.generation < 0)
+            throw new TypeError('Invalid draft base or generation');
+        const definitions = registry.parseCatalog(values.definitions), archived = registry.parseCatalog(values.archived);
+        if (definitions.length + archived.length > 10000)
+            throw new RangeError('Draft definition limit');
+        const retired = new Set(archived.map(d => d.id));
+        if (definitions.some(d => retired.has(d.id)))
+            throw new TypeError('Overlapping draft identities');
+        current = Object.freeze({ baseId: base.id, generation: values.generation, definitions: sorted(definitions), archived: sorted(archived) });
+    }
+    function check(expected) {
+        if (expected !== current.generation)
+            throw new RangeError('Stale draft generation');
+        if (expected === Number.MAX_SAFE_INTEGER)
+            throw new RangeError('Draft generation exhausted');
+    }
+    function install(definitions, archived = current.archived) {
+        if (definitions.length + archived.length > 10000)
+            throw new RangeError('Draft definition limit');
+        current = Object.freeze({ baseId: base.id, generation: current.generation + 1, definitions: sorted(definitions), archived: sorted(archived) });
+        return current;
+    }
+    function upsert(expected, input) {
+        check(expected);
+        const definition = registry.parse(input);
+        if (current.archived.some(d => d.id === definition.id))
+            throw new TypeError('Archived identity requires explicit restore');
+        const byId = new Map(current.definitions.map(d => [d.id, d]));
+        byId.set(definition.id, definition);
+        return install(registry.parseCatalog([...byId.values()]));
+    }
+    function retire(expected, id) {
+        check(expected);
+        const preview = previewRetire(registry, current.definitions, id);
+        if (!preview.allowed)
+            throw new TypeError('Definition is still referenced');
+        return install(current.definitions.filter(d => d.id !== id), [...current.archived, preview.definition]);
+    }
+    function reset(expected) {
+        check(expected);
+        return install(base.definitions, []);
+    }
+    return Object.freeze({ published: () => base, snapshot: () => current, upsert, retire, reset });
+}
+
+return Object.freeze({createPublishedRevision,createDraft});
+})();
+modules["apps/creator-studio/src/catalog-browser.js"]=(()=>{
+const {createDraft}=modules["packages/validation/src/content-revisions.js"];
+const PAGE_SIZE = 40;
+const displayName = (d) => typeof d.fields.name === 'string' ? d.fields.name : d.id;
+/** Trusted templates supply defaults for installed schemas; ordinary authors only enter a name. */
+function createCatalogBrowser(registry, base, templates, restored) {
+    const draft = createDraft(registry, base, restored);
+    const choices = new Map();
+    for (const t of templates) {
+        if (choices.has(t.kind))
+            throw new TypeError('Duplicate creation template');
+        const def = registry.parse({ id: `owner:${t.kind}:template`, kind: t.kind, version: t.version, fields: t.fields });
+        if (typeof def.fields.name !== 'string')
+            throw new TypeError('Creation template needs a name field');
+        choices.set(t.kind, def);
+    }
+    const createKinds = Object.freeze([...choices.keys()].sort());
+    function kinds() { return Object.freeze([...new Set([...createKinds, ...draft.snapshot().definitions.map(d => d.kind)])].sort()); }
+    function search(query = '', kind = '', page = 0) {
+        if (typeof query !== 'string' || query.length > 256 || !Number.isSafeInteger(page) || page < 0 || (kind !== '' && !kinds().includes(kind)))
+            throw new TypeError('Invalid catalog filter');
+        const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+        const matches = draft.snapshot().definitions.filter(d => (!kind || d.kind === kind) && terms.every(t => `${displayName(d)} ${d.id} ${d.kind}`.toLowerCase().includes(t)));
+        const last = Math.max(0, Math.ceil(matches.length / PAGE_SIZE) - 1);
+        const index = Math.min(page, last);
+        return Object.freeze({ items: Object.freeze(matches.slice(index * PAGE_SIZE, (index + 1) * PAGE_SIZE)), total: matches.length, page: index, last });
+    }
+    function select(id) { return draft.snapshot().definitions.find(d => d.id === id); }
+    function create(expected, kind, rawName) {
+        const template = choices.get(kind);
+        if (!template || typeof rawName !== 'string')
+            throw new TypeError('Unsupported creation type');
+        const name = rawName.trim();
+        if (!name || name.length > 120)
+            throw new TypeError('Enter a name from 1 to 120 characters');
+        const before = draft.snapshot();
+        if (expected !== before.generation)
+            throw new RangeError('Stale draft generation');
+        const used = new Set([...before.definitions, ...before.archived].map(d => d.id));
+        const stem = name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        const slug = (/^[a-z]/.test(stem) ? stem : `entry-${stem}`).slice(0, 56).replace(/-+$/, '');
+        let id = `owner:${kind}:${slug}`;
+        for (let n = 2; used.has(id); n++)
+            id = `owner:${kind}:${slug}-${n}`;
+        const definition = registry.parse({ id, kind, version: template.version, fields: { ...template.fields, name } });
+        draft.upsert(expected, definition);
+        return definition;
+    }
+    return Object.freeze({ kinds, createKinds, search, select, create, snapshot: draft.snapshot, published: draft.published });
+}
+/** Native controls, stable-ID selection, text-only rendering and bounded result pages. */
+function mountCatalogBrowser(root, browser) {
+    const doc = root.ownerDocument;
+    function el(tag, text = '') { const e = doc.createElement(tag); e.textContent = text; return e; }
+    function label(text, control) { const e = el('label', text); e.append(control); return e; }
+    function button(text) { const e = el('button', text); e.type = 'button'; return e; }
+    function option(value, text) { const e = el('option', text); e.value = value; return e; }
+    const query = el('input');
+    query.type = 'search';
+    query.maxLength = 256;
+    const kind = el('select');
+    kind.append(option('', 'All types'), ...browser.kinds().map(k => option(k, k)));
+    const clear = button('Clear filters');
+    const count = el('p');
+    count.setAttribute('role', 'status');
+    const results = el('ul');
+    results.className = 'catalog-results';
+    const prev = button('Previous page'), next = button('Next page');
+    const paging = el('div');
+    paging.className = 'catalog-paging';
+    paging.append(prev, next);
+    const detail = el('section');
+    detail.setAttribute('aria-label', 'Selected definition');
+    const createForm = el('form');
+    const createKind = el('select');
+    createKind.append(...browser.createKinds.map(k => option(k, k)));
+    const name = el('input');
+    name.required = true;
+    name.maxLength = 120;
+    const submit = el('button', 'Create in draft');
+    submit.type = 'submit';
+    submit.disabled = browser.createKinds.length === 0;
+    const message = el('p');
+    message.setAttribute('role', 'status');
+    createForm.append(el('h2', 'Create definition'), label('Content type', createKind), label('Display name', name), submit, message);
+    const list = el('section');
+    list.setAttribute('aria-label', 'Catalog browser');
+    list.append(el('h2', 'Content catalog'), label('Search content', query), label('Filter by type', kind), clear, count, results, paging);
+    root.replaceChildren(list, detail, createForm);
+    let page = 0, selected = '';
+    function render() {
+        const view = browser.search(query.value, kind.value, page);
+        page = view.page;
+        count.textContent = `${view.total} definitions · page ${page + 1} of ${view.last + 1}`;
+        prev.disabled = page === 0;
+        next.disabled = page === view.last;
+        results.replaceChildren(...view.items.map(d => {
+            const li = el('li'), b = button(displayName(d));
+            b.setAttribute('aria-pressed', String(d.id === selected));
+            b.append(el('small', `${d.kind} · ${d.id}`));
+            b.addEventListener('click', () => { selected = d.id; renderDetail(); results.querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item === b))); });
+            li.append(b);
+            return li;
+        }));
+        if (!view.total)
+            results.append(el('li', 'No matching definitions'));
+        renderDetail();
+    }
+    function renderDetail() {
+        const d = browser.select(selected);
+        detail.replaceChildren(el('h2', 'Selected definition'));
+        if (!d) {
+            detail.append(el('p', 'Select a definition to inspect it.'));
+            return;
+        }
+        detail.append(el('h3', displayName(d)), el('p', d.id), el('p', `Type: ${d.kind} · Schema ${d.version}`));
+        const dl = el('dl');
+        for (const [key, value] of Object.entries(d.fields)) {
+            dl.append(el('dt', key), el('dd', Array.isArray(value) ? value.join(', ') : String(value)));
+        }
+        detail.append(dl);
+    }
+    query.addEventListener('input', () => { page = 0; render(); });
+    kind.addEventListener('change', () => { page = 0; render(); });
+    clear.addEventListener('click', () => { query.value = ''; kind.value = ''; page = 0; render(); });
+    prev.addEventListener('click', () => { if (page > 0) {
+        page--;
+        render();
+    } });
+    next.addEventListener('click', () => { page++; render(); });
+    createForm.addEventListener('submit', event => {
+        event.preventDefault();
+        try {
+            const d = browser.create(browser.snapshot().generation, createKind.value, name.value);
+            selected = d.id;
+            query.value = '';
+            kind.value = d.kind;
+            const matching = browser.snapshot().definitions.filter(x => x.kind === d.kind);
+            page = Math.floor(matching.findIndex(x => x.id === d.id) / PAGE_SIZE);
+            name.value = '';
+            message.textContent = `Created ${displayName(d)} in the draft.`;
+            render();
+        }
+        catch (error) {
+            message.textContent = error instanceof Error ? error.message : 'Creation failed';
+        }
+    });
+    render();
+}
+
+return Object.freeze({PAGE_SIZE,displayName,createCatalogBrowser,mountCatalogBrowser});
+})();
+modules["apps/creator-studio/src/catalog-preview.js"]=(()=>{
+/// <reference lib="dom" />
+const {createSchemaRegistry}=modules["packages/content-schema/src/registry.js"];
+const {createPublishedRevision}=modules["packages/validation/src/content-revisions.js"];
+const {createCatalogBrowser, mountCatalogBrowser}=modules["apps/creator-studio/src/catalog-browser.js"];
+// Test-only schemas and fixtures, not the final gameplay catalog or actual owner data.
+const fields = [{ name: 'name', type: 'text' }];
+const registry = createSchemaRegistry(['enemy', 'feat', 'skill'].map(kind => ({ kind, version: 1, fields })));
+const base = createPublishedRevision(registry, 'rev-catalog-preview', [
+    { id: 'fixture:enemy:sentinel', kind: 'enemy', version: 1, fields: { name: 'Amber Sentinel' } },
+    { id: 'fixture:feat:ember', kind: 'feat', version: 1, fields: { name: 'Ember Affinity' } },
+    { id: 'fixture:skill:dash', kind: 'skill', version: 1, fields: { name: 'Swift Step' } },
+]);
+const root = document.querySelector('#catalog');
+if (!root)
+    throw Error('Missing catalog root');
+mountCatalogBrowser(root, createCatalogBrowser(registry, base, ['enemy', 'feat', 'skill'].map(kind => ({ kind, version: 1, fields: { name: 'New definition' } }))));
+
+return Object.freeze({});
+})();
+})();
+/* Owner-run observations only. Never simulate or dispatch user actions. */
+const catalogChecks = [
+  {id:'search', instruction:'Type ember into Search content.', event:'input', test:o=>o.query.trim().toLowerCase()==='ember' && o.names.length===1 && o.names[0]==='Ember Affinity'},
+  {id:'select', instruction:'Tap Ember Affinity in the results.', event:'click', test:o=>o.selected==='Ember Affinity' && o.pressed==='Ember Affinity'},
+  {id:'filter', instruction:'Set Filter by type to enemy.', event:'change', test:o=>o.kind==='enemy' && o.names.length===0 && o.empty},
+  {id:'clear', instruction:'Tap Clear filters.', event:'click', test:o=>o.query==='' && o.kind==='' && o.names.length===3},
+  {id:'create', instruction:'Under Create definition, choose feat, enter Test Flame and tap Create in draft.', event:'submit', test:o=>o.selected==='Test Flame' && o.pressed==='Test Flame' && o.kind==='feat' && o.names.includes('Test Flame') && o.created==='Created Test Flame in the draft.'},
+  {id:'navigate', instruction:'Tap Ember Affinity again in the catalog.', event:'click', test:o=>o.selected==='Ember Affinity' && o.pressed==='Ember Affinity' && o.names.includes('Test Flame')}
+];
+function advanceCatalogCheck(index,event,observation){
+  const step=catalogChecks[index];
+  return Boolean(step && event.isTrusted===true && event.type===step.event && step.test(observation) && observation.fits);
+}
+function runCatalogVerification(doc,win,identity){
+  const root=doc.querySelector('#catalog'), instructions=doc.querySelector('#instructions'), report=doc.querySelector('#report'), copy=doc.querySelector('#copy'), status=doc.querySelector('#verification-status');
+  let index=0, observations=[], delivery={status:'pending'};
+  const loadedScript=doc.currentScript?.textContent;
+  const content=root.querySelector('[aria-label="Catalog browser"]'), detail=root.querySelector('[aria-label="Selected definition"]'), form=root.querySelector('form');
+  function read(){
+    const label=b=>b?.firstChild?.textContent??'';
+    return {query:content.querySelector('input').value,kind:content.querySelector('select').value,names:[...content.querySelectorAll('.catalog-results button')].map(label),selected:detail.querySelector('h3')?.textContent??'',pressed:label(content.querySelector('button[aria-pressed="true"]')),empty:content.querySelector('.catalog-results').textContent==='No matching definitions',created:form.querySelector('[role="status"]').textContent,fits:doc.documentElement.scrollWidth<=win.innerWidth};
+  }
+  function render(){
+    instructions.textContent=index<catalogChecks.length?`Step ${index+1} of ${catalogChecks.length}: ${catalogChecks[index].instruction}`:'All interaction checks observed. Copy your report and return it to ChatGPT.';
+    status.textContent=`${index}/${catalogChecks.length} checks observed`;
+    report.hidden=index!==catalogChecks.length; copy.hidden=false; copy.disabled=delivery.status==='pending';
+    report.value=JSON.stringify({schema:1,build:identity,delivery,device:{userAgent:win.navigator.userAgent,touchPoints:win.navigator.maxTouchPoints,width:win.innerWidth,height:win.innerHeight,devicePixelRatio:win.devicePixelRatio},observations,passed:index===catalogChecks.length,scope:'owner-run fixture catalog only; no saves or publication'},null,2);
+  }
+  function observe(event){
+    if(index>=catalogChecks.length)return;
+    const observation=read();
+    if(advanceCatalogCheck(index,event,observation)){
+      observations.push({id:catalogChecks[index].id,event:event.type,trusted:true,pointerType:typeof event.pointerType==='string'?event.pointerType:null,observation});index++;render();
+      instructions.scrollIntoView({block:'nearest'});
+    }
+  }
+  for(const type of ['input','change','click','submit'])root.addEventListener(type,observe);
+  copy.addEventListener('click',async()=>{try{await win.navigator.clipboard.writeText(report.value);status.textContent='Report copied. Paste it into ChatGPT.';}catch{report.hidden=false;report.focus();report.select();status.textContent='Select and copy the report manually.';}});
+  // Read only this exact document on HTTPS. No other request or data transmission.
+  (async()=>{try{
+    if(win.location.protocol!=='https:'||!win.crypto?.subtle)throw Error('HTTPS digest unavailable');
+    const url=new URL(win.location.href);url.hash='';
+    const response=await win.fetch(url.href,{method:'GET',mode:'same-origin',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:win.AbortSignal.timeout(10000)});
+    if(!response.ok||response.url!==url.href)throw Error('Unexpected document response');
+    const bytes=await response.arrayBuffer();if(bytes.byteLength>256000)throw Error('Document exceeds review bound');
+    const text=new win.TextDecoder('utf-8',{fatal:true}).decode(bytes);
+    const embedded=text.match(/<script>([\s\S]*?)<\/script>/g);
+    if(!loadedScript||embedded?.length!==1||embedded[0].slice(8,-9)!==loadedScript)throw Error('Loaded script differs from measured document');
+    const hash=await win.crypto.subtle.digest('SHA-256',bytes);delivery={status:'measured',bytes:bytes.byteLength,sha256:Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')};
+  }catch{delivery={status:'unavailable'};}render();})();
+  render();
+}
+
+runCatalogVerification(document,window,AGA_BUILD);
+</script></body></html>
