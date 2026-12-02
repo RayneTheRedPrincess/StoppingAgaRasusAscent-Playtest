@@ -1,0 +1,2475 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-k5WANfz+aXniLNleL0cMBnULPEm7m3KWPJWruA1Fnk0='; style-src 'sha256-GiTbzTKAm/oDxUKX9vaHMXQWq8xC99PvHjEgH56e/aM='; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'"><title>Mobile draft settlement verification</title><style>:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#15151a;color:#f2eadc}*{box-sizing:border-box}body{margin:0 auto;padding:12px;max-width:56rem}header,section,form{background:#222129;border:1px solid #514b48;border-radius:12px;padding:16px;min-width:0}main{display:grid;gap:12px;margin-top:12px}h1,h2,h3,p,dd,small{overflow-wrap:anywhere}h1,h2,h3{line-height:1.25;margin-top:0}.eyebrow{color:#dfb879}label{display:block;margin:10px 0}input,select,button{font:inherit;min-height:44px;max-width:100%;border:1px solid #827461;border-radius:6px;background:#302e35;color:inherit;padding:8px 12px}input,select{width:100%;display:block;margin-top:4px}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button[aria-pressed=true]{border:2px solid #dfb879;background:#3c3328}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f2cc89;outline-offset:2px}.catalog-results{list-style:none;padding:0;display:grid;gap:8px}.catalog-results button{display:block;text-align:left;width:100%;overflow-wrap:anywhere}.catalog-results small{display:block;color:#d3c5ac}.catalog-paging{display:flex;gap:8px;flex-wrap:wrap}dd{margin:0 0 8px 12px}@media(min-width:720px){main{grid-template-columns:1fr 1fr}form{grid-column:2}}
+
+dialog{color:inherit;background:#222129;border:1px solid #827461;width:min(32rem,95vw);max-height:90vh;overflow:auto;padding:0}dialog::backdrop{background:#101014cc}dialog input[type=checkbox]{width:44px}dialog [aria-invalid=true]{border-color:#ff9387}dialog button{margin:4px}
+
+#batch-tools{margin-top:12px} #batch-tools input[type=checkbox]{display:inline-block;width:44px;vertical-align:middle;margin-left:8px} #batch-tools button{margin:4px} #batch-tools [aria-label="Batch preview"]{overflow-wrap:anywhere} #batch-tools select[multiple]{min-height:88px}
+
+#asset-tools{margin-top:12px} #asset-tools canvas{display:block;max-width:100%;height:auto} #asset-tools button{margin:4px} #asset-tools [role="status"]{overflow-wrap:anywhere}
+
+.player-frame{width:100%;height:15rem;background:white;border:1px solid #827461}
+
+.priority-controls{display:flex;flex-wrap:wrap;gap:4px}.priority-controls button{flex:1 1 120px;min-width:44px}.rule-inspection{min-width:0;overflow-wrap:anywhere;padding:12px;border:1px solid #514b48;border-radius:12px}.rule-inspection summary{min-height:44px;cursor:pointer;padding:8px}.rule-inspection details{margin:8px 0;border-bottom:1px solid #514b48}fieldset{min-width:0;max-width:100%}
+
+#guide{position:sticky;top:0;z-index:2;padding:8px;margin-top:8px;max-height:35vh;overflow:auto} #guide p{margin:4px 0} #guide button{margin:2px} #report{width:100%;min-height:8rem;font:inherit} [hidden]{display:none!important} [data-verification-next]{outline:3px solid #dfb879;outline-offset:2px;scroll-margin-top:40vh}
+</style></head><body><header><p class="eyebrow">Isolated verification · test rules only</p><h1>Mobile draft settlement</h1><p>Use the highlighted actual editor controls to inspect your test draft, numeric override and resource changes. No downloads, code, official saves or publication.</p></header><section id="guide" aria-label="Verification guide"><p id="verification-status" role="status">Loading reviewed test…</p><p id="instructions">Checking delivery and opening an isolated test database.</p><button id="find-next" type="button" disabled>Find next control</button><button id="finish-input" type="button" hidden>Done typing</button><button id="reload-check" type="button" hidden>Reload and verify</button><button id="copy" type="button">Copy report</button><button id="restart" type="button">Restart this test</button><textarea id="report" aria-label="Verification report" readonly hidden></textarea></section><main id="rule-tools" inert></main><script>"use strict";
+const AGA_BUILD={"sourceRevision":"41d02cacd1b42da2a83e9586c3c66691fcada14e","compiledSha256":{"packages/content-schema/src/registry.js":"644e7fa6ad55d8333d5662a91933f4cdd2f2c87f6a088d7b64df83bf39d793fc","packages/effect-system/src/expressions.js":"fe95a9af0b08d98fecd1af82c3d7c358df3f4d2252527f85ff1dd976f633c84b","packages/effect-system/src/rules.js":"ffb5238a9088e10ab283dea0b18425ffedd9dbd42b29b64d169dc306f0c0e121","packages/persistence/src/storage-record.js":"8e50619bc9eb10496abee4de08ced21e4ae2a62bd6b89ff69dd298d8b1a74870","packages/persistence/browser/indexeddb.js":"cbe8ab4128988892ee4f4949c0fd618ff4719e94c886b69017a2a909d309043e","packages/contracts/src/statistics.js":"9e94d1efd7ffe18a531f47bc5d83b355a93af7b9cb64c5bba760db74b62dd46b","packages/effect-system/src/effect-registry.js":"e66c7c0c7720a68f897596bad77b65c3e8172e2f83f8c785baa97462acadda3d","packages/combat/src/intrinsic-statistics.js":"90f46a5d5881c739defa7478c273439eff909ee55f13b4b16c1377b38e7544ce","packages/combat/src/stat-modifiers.js":"448d2f6dcfe009f14c01d5b436623b236b035a16d103ea3baf9f39178ddee8a9","packages/combat/src/action-rate.js":"92c8c4a58f92da3e54afa46b4dae1d7de0ac501a2c144d676395639fec35ee50","packages/combat/src/round-scheduler.js":"c87a939b2003067b938b9b5a8d44b90ba1f7c9b7e2bc6a07c8c0d2c52c491902","packages/combat/src/round-timing.js":"3af7690a4019d211a8c4b4df849ac084b48dc4c987b35e8a5104568aaf1059da","packages/combat/src/time-domains.js":"a57782d46a123da47ce6b610a8af9829b1730ada8d713fe19280545befe3796b","packages/combat/src/action-budget.js":"d26a045066ce0260ae0de657c06a5c289638c0540e24c1f0bc15f55ac9274501","packages/combat/src/control-matrix.js":"9dcc6cec7c59aa1003430b1eac3f3e0738411273a3b4906a22853b5bb1ca64ba","packages/combat/src/casting-methods.js":"432f48e7975114eb1f2aa01a7e1bff4d94192997209d91a7b8a41c1aa78e564b","packages/engine/src/effect-inspection.js":"0e47eb268fb2cec55a4523463124335ab56bb1fd51c7fe38ad36301200787219","packages/combat/src/damage-routing.js":"7c7ce94af2bfeaa5e5c194b79e9390622cd2a7ba472f8076b9dcebe374510205","packages/engine/src/resolved-resource-settlement.js":"ed60104d0eb350450ce31c2bbc3f01c969578957bff9bbfc31b342256e0322b3","packages/engine/src/authorized-event-resolution.js":"0140a28663518fd20841fe38f7191557342bd2517914782b6203f34bb17c921c","packages/engine/src/inspection-example.js":"661b9af4e14f58642c72059d441296177f244554e1cf5e9e1c078be9a392f3ad","apps/creator-studio/src/rule-draft.js":"8c9ea236945568a9a2e3e7245c09c2ac6bd503ae3be7311dcbe272dfb2e0318e","apps/creator-studio/src/rule-workshop.js":"8f6f93c2550f7619fac494bb00b486c6d6b504d899eb265500a6733726ce4340"},"runnerSha256":"2626ed6d61505416edba58ba758efb4671dcaf0921fded1f6ac2772180a4175d","fixtureSha256":"f69a841009f973723a6ec1c3a64ca66817266857cf486dbc2abdf066c00eed9c","templateSha256":"381b08e59920e1929bb60c187cf57a7d89857ff577c2f7421e98a04488f295ad","styleSha256":"1a24dbcd32809bfa03c54297f6f687317416abcc42f7d3ef1e31201f9e9efda3","id":"d4f916eb74426b94509e7a7265260a5e459b3fb207c6c0df87cb5bf1d56178c9"};
+(()=>{const modules=Object.create(null);const loadedScript=document.currentScript?.textContent;
+/* Focused native evidence for the actual unsaved-draft settlement scenario. */
+const RKEY='aga-d109-settlement-verification-v1', DB='aga-d109-settle-';
+const steps=[
+ ['open','button','Inspect draft settlement scenario','Open the draft settlement scenario.'],
+ ['owner','field','Scenario rule owner','Choose Source for Scenario rule owner.','Source'],
+ ['amount','field','Increased damage (%)','Change Increased damage (%) to 12 and tap Done typing.','12'],
+ ['divine','field','Scenario damage type','Choose divine for Scenario damage type.','divine'],
+ ['attack','field','Scenario damage source','Choose Attack to see the authored spell condition fail.','Attack'],
+ ['omit-heal','field','Scenario resolved healing','Set Scenario resolved healing to 0. Tap Done typing.','0'],
+ ['omit-follow','field','Scenario follow-up','Choose None for Scenario follow-up.','None'],
+ ['invalid','field','Scenario initial Health','Enter 101 for Scenario initial Health. Tap Done typing.','101'],
+ ['recover','field','Scenario initial Health','Restore Scenario initial Health to 80. Tap Done typing.','80'],
+ ['close','button','Close draft settlement scenario','Close the scenario. The unsaved 12% rule should remain.']
+];
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const includesAll=(s,parts)=>typeof s==='string'&&parts.every(p=>s.includes(p));
+const digest=async(win,bytes)=>Array.from(new Uint8Array(await win.crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+function makeSession(win){return {run:Array.from(win.crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''),observations:[]};}
+function scopedFactory(native,run){if(!/^[a-f0-9]{32}$/.test(run))throw Error('Invalid test run');return Object.freeze({open(name,version){if(name!=='aga-studio-rule-workshop-v1'||version!==1)throw Error('Unexpected database');return native.open(DB+run,version);}});}
+async function measureDelivery(win,loadedScript){try{if(win.location.protocol!=='https:'||!win.crypto?.subtle)throw Error('HTTPS required');const url=new URL(win.location.href);url.hash='';const response=await win.fetch(url.href,{method:'GET',mode:'same-origin',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:win.AbortSignal.timeout(10000)});if(!response.ok||response.url!==url.href)throw Error('Response mismatch');const bytes=await response.arrayBuffer();if(bytes.byteLength>256000)throw Error('Bound');const html=new win.TextDecoder('utf-8',{fatal:true}).decode(bytes),embedded=html.match(/<script>([\s\S]*?)<\/script>/g);if(!loadedScript||embedded?.length!==1||embedded[0].slice(8,-9)!==loadedScript)throw Error('Script mismatch');return {status:'measured',bytes:bytes.byteLength,sha256:await digest(win,bytes)};}catch{return {status:'unavailable'};}}
+function labels(root){return [...root.querySelectorAll('label')].map(l=>[l.firstChild?.textContent??'',l.querySelector('input,select')]).filter(x=>x[1]);}
+const field=(root,name)=>labels(root).find(x=>x[0]===name)?.[1],button=(root,name)=>[...root.querySelectorAll('button')].find(b=>b.textContent===name);
+function controlFor(root,doc,s){if(!s)return null;if(s[1]==='reload')return doc.querySelector('#reload-check');if(s[1]==='field')return field(root,s[2]);if(s[1]==='summary')return [...root.querySelectorAll('summary')].find(n=>n.textContent===s[2]);return button(root,s[2]);}
+const scenarioFields=['Scenario initial Health','Scenario initial Aegis','Scenario damage type','Scenario post-mitigation damage','Scenario resolved healing','Scenario damage source','Scenario rule owner','Scenario follow-up'];
+function snapshot(root,doc,win){const [bar,form,test]=root.querySelectorAll('section'),panel=root.querySelector('aside');const scenario=[...panel.children].find(n=>n.tagName==='DIV'&&n.querySelector('h3')?.textContent==='Draft settlement scenario');const example=[...panel.querySelectorAll('details')].find(n=>n.querySelector('summary').textContent.startsWith('Isolated engine examples'));const rects=[...root.querySelectorAll('button,input,select,summary')].map(n=>n.getBoundingClientRect());const textRows=n=>[...n.querySelectorAll('p,h4')].map(x=>x.textContent).join('\n');return {name:field(form,'Rule name').value,mode:form.querySelector('h2').textContent,amount:field(form,'Increased damage (%)').value,preview:test.querySelector('p').textContent,status:root.querySelector('[role=status]').textContent,saveDisabled:button(form,'Save rule draft').disabled,undoDisabled:button(bar,'Undo change').disabled,exampleOpen:example.open===true,example:textRows(example).split('\n').filter(x=>/^(Exact numeric override:|Override source removed:|Explicit events:|Separate resolved-only diagnostic:)/.test(x)).join('\n'),scenario:scenario?{fields:scenarioFields.map(n=>field(scenario,n)?.value??null),text:textRows(scenario)}:null,safe:root.querySelectorAll('script,iframe,object,embed,video,audio,[src],[srcdoc],[draggable=true]').length===0,fits:doc.documentElement.scrollWidth<=win.innerWidth,touchTargets:rects.length>0&&rects.every(r=>r.width>=43.5&&r.height>=43.5),timeOrigin:win.performance.timeOrigin};}
+function matchesState(i,o){const edited=i>=2,opened=i>=0&&i<9,divine=i>=3,attack=i>=4,healing=i<5,follow=i<6,invalid=i===7;
+ if(!o||o.name!=='Fire spell modifier'||o.mode!=='Quick modifier'||o.amount!==(edited?'12':'5')||o.preview!==`Base 100 each · Fire ${edited?112:105} · Cold 100 · 1 matched effects.`||o.status!==(edited?'Unsaved changes':'')||o.undoDisabled!==!edited||o.saveDisabled!==false||!o.safe||!o.fits||!o.touchTargets||!o.exampleOpen||!o.draftAbsent||!o.profileAbsent||!o.publicationAbsent)return false;
+ if(!includesAll(o.example,['Exact numeric override: ordinary maximum Health 120 → 1;','overridden.','Override source removed: Health 1/1 → 1/120; no refill. No Spiritual immunity granted','Explicit events: resolved-hit → explicit-damage-taken → resolved-heal. Condition 1: Health 68 below 70. 1 unresolved intent; not applied.','No hit eligibility, mitigation, immunity, automatic triggers or official save changes.']))return false;
+ if(!opened)return o.scenario===null;
+ if(!o.scenario||!same(o.scenario.fields,[invalid?'101':'80','15',divine?'divine':'physical','27',healing?'50':'0',attack?'Attack':'Spell',i>=1?'Source':'Target',follow?'Explicit damage-taken':'None']))return false;
+ const t=o.scenario.text;
+ if(!includesAll(t,['Uses the selected unsaved rule.','Rule intents are inspected, never automatically settled.']))return false;
+ if(invalid)return t.includes('Scenario rejected atomically. No resource changes published.')&&!t.includes('Settled ')&&!t.includes('settlement revision');
+ const count=1+Number(follow)+Number(healing),intents=i>=1&&!attack?1:0;
+ if(!includesAll(t,[`Draft Fire spell modifier · owner:feat:ember · ${count} explicit events · ${intents} unresolved intents · settlement revision ${healing?2:1}.`,'scenario-hit · parent none','Settled resolved-damage · owner:skill:scenario-damage · receipt parent none;',divine?'divine · 27 points · Spiritual bypass · Aegis 15 → 15; Health 80 → 53.':'physical · 27 points · Aegis eligible · Aegis 15 → 0; Health 80 → 68.','owner:rule:ember-1 · priority 0 · trigger · '+(i===0?'skipped':'matched')]))return false;
+ if(intents?!t.includes(`Unresolved increase-damage ${edited?1200:500} · owner:feat:ember · enemy; not settled.`):t.includes('Unresolved increase-damage'))return false;
+ if(attack&&!t.includes('event-tag requires spell; present tags: attack'))return false;
+ if(follow?!includesAll(t,['scenario-taken · parent scenario-hit','No settlement for this explicit event.']):t.includes('scenario-taken'))return false;
+ if(healing?!includesAll(t,[`scenario-heal · parent ${follow?'scenario-taken':'scenario-hit'}`,'Settled resolved-heal · owner:skill:scenario-healing · receipt parent scenario-hit;',divine?'health 53 → 100':'health 68 → 100',divine?'overheal 3.':'overheal 18.']):t.includes('scenario-heal'))return false;
+ return !t.includes('Scenario rejected atomically');}
+function acceptStep(i,r,prev){const s=steps[i],e=r?.event,o=r?.observation;return !!s&&r.id===s[0]&&e?.control===s[2]&&e.type===(s[1]==='field'?'change':'click')&&e.trusted===true&&e.disabled===false&&e.value===(s[4]??null)&&(e.type==='change'||e.pointerType==='touch')&&Number.isFinite(e.timeOrigin)&&o?.timeOrigin===e.timeOrigin&&(!prev||prev.observation.timeOrigin===o.timeOrigin)&&matchesState(i,o);}
+function factorReport(records){const pool=[];const ref=v=>{let i=pool.findIndex(x=>same(x,v));if(i<0){i=pool.length;pool.push(v);}return i;};return {pool,observations:records.map(r=>({...r,observation:{...r.observation,example:ref(r.observation.example),scenario:r.observation.scenario?{...r.observation.scenario,text:ref(r.observation.scenario.text)}:null}}))};}
+async function runRuleVerification(doc,win,identity,modules,session,scoped,loadedScript){const root=doc.querySelector('#rule-tools'),status=doc.querySelector('#verification-status'),guide=doc.querySelector('#instructions'),report=doc.querySelector('#report'),find=doc.querySelector('#find-next'),finish=doc.querySelector('#finish-input'),copy=doc.querySelector('#copy'),restart=doc.querySelector('#restart'),{openIndexedStorage}=modules['packages/persistence/browser/indexeddb.js'];let ready=false,busy=false,error='',warning='',attempt=null,highlighted=null,originals=new Map(),delivery=null;const device={userAgent:win.navigator.userAgent,touchPoints:win.navigator.maxTouchPoints,width:win.innerWidth,height:win.innerHeight,devicePixelRatio:win.devicePixelRatio};const current=()=>steps[session.observations.length];
+ function render(rebind=false){const s=current(),target=controlFor(root,doc,s);status.textContent=`${session.observations.length}/${steps.length} checks observed${error?' · '+error:warning?' · '+warning:busy?' · Checking…':''}`;guide.textContent=error?'Copy the partial report or restart this test.':s?s[3]:'All checks passed. Copy the report.';finish.hidden=!ready||s?.[1]!=='field'||target?.tagName!=='INPUT';find.disabled=!ready||busy||!target||!!error;restart.disabled=busy;root.inert=!ready||!!error||!s;if(rebind){highlighted?.removeAttribute('data-verification-next');highlighted=target;target?.setAttribute('data-verification-next','');originals=new Map(labels(root).map(([,n])=>[n,n.value]));}report.value=JSON.stringify({schema:1,build:identity,run:session.run,database:DB+session.run,delivery,device,...factorReport(session.observations),lastAttempt:attempt,error,passed:session.observations.length===steps.length&&!error&&delivery?.status==='measured'&&device.touchPoints>0&&device.width<=600,scope:'native touch and change events, actual unsaved draft and resolved-only scenario, no storage writes, full combat eligibility and automatic triggers outside scope'});}
+ function fail(e){error=e instanceof Error?e.message:String(e);busy=false;ready=false;render();}
+ const wait=async fn=>{for(let i=0;i<200;i++){if(fn())return;await new Promise(r=>win.setTimeout(r,50));}throw Error('Expected editor state did not arrive');};
+ async function observe(){const ui=snapshot(root,doc,win),db=await openIndexedStorage(scoped,'aga-studio-rule-workshop-v1');try{return {...ui,draftAbsent:await db.read('draft:rule-workshop')===null,profileAbsent:await db.read('profile:player')===null,publicationAbsent:await db.read('content:published')===null};}finally{db.close();}}
+ copy.addEventListener('click',async()=>{try{await win.navigator.clipboard.writeText(report.value);status.textContent='Report copied.';}catch{report.hidden=false;report.focus();report.select();}});restart.addEventListener('click',e=>{if(e.isTrusted&&!busy)win.location.reload();});find.addEventListener('click',e=>{if(e.isTrusted&&!busy&&highlighted)highlighted.scrollIntoView({block:'center'});});finish.addEventListener('click',e=>{if(e.isTrusted)doc.activeElement?.blur();});render();
+ try{if(!device.touchPoints||device.width>600)throw Error('Use a touch-capable phone in portrait orientation.');delivery=await measureDelivery(win,loadedScript);if(delivery.status!=='measured')throw Error('Reviewed page delivery could not be measured');await wait(()=>!!button(root,'Inspect draft settlement scenario'));if(!matchesState(-1,await observe()))throw Error('Initial editor state differs');ready=true;render(true);}catch(e){fail(e);return;}
+ function guard(e){const s=current(),t=e.type==='click'?e.target?.closest?.('button,summary'):e.target;if(!t||!root.contains(t))return;const target=controlFor(root,doc,s);const stop=()=>{e.preventDefault();e.stopImmediatePropagation();if(e.type!=='click'&&originals.has(t))t.value=originals.get(t);warning='Use the highlighted control for this step.';render();};if(!ready||busy||error||!s||target!==t||e.type!==(s[1]==='field'?'change':'click')||!e.isTrusted||t.disabled===true||e.type==='click'&&e.pointerType!=='touch'||s[4]!==undefined&&t.value!==s[4]){stop();return;}
+ const event={type:e.type,trusted:true,pointerType:typeof e.pointerType==='string'?e.pointerType:null,control:s[2],value:s[4]??null,disabled:t.disabled===true,timeOrigin:win.performance.timeOrigin};busy=true;warning='';void(async()=>{try{await new Promise(r=>win.setTimeout(r,0));const i=session.observations.length,r={id:s[0],event,observation:await observe()};if(!acceptStep(i,r,session.observations.at(-1))){attempt=r;throw Error('Observed state did not meet '+r.id);}session.observations.push(r);busy=false;render(true);}catch(e){fail(e);}})();}
+ for(const type of ['click','change'])root.addEventListener(type,guard,true);
+}
+function bootFailure(doc,win,error){doc.querySelector('#verification-status').textContent=String(error);doc.querySelector('#instructions').textContent='Restart this test to create a new isolated run.';doc.querySelector('#restart').addEventListener('click',e=>{if(e.isTrusted)win.location.reload();});}
+
+try{const session=makeSession(window,AGA_BUILD);const indexedDB=scopedFactory(window.indexedDB,session.run);
+modules["packages/content-schema/src/registry.js"]=(()=>{
+const segment = /^[a-z][a-z0-9-]{0,31}$/;
+const idPattern = /^[a-z][a-z0-9-]{0,31}:[a-z][a-z0-9-]{0,31}:[a-z][a-z0-9-]{0,63}$/;
+const fieldName = /^[a-z][a-zA-Z0-9]{0,31}$/;
+const reserved = new Set(['constructor', 'prototype', '__proto__']);
+function isDefinitionId(value) {
+    return typeof value === 'string' && idPattern.test(value);
+}
+function plain(value) {
+    if (!value || typeof value !== 'object' || ![null, Object.prototype].includes(Object.getPrototypeOf(value)))
+        throw new TypeError('Expected plain record');
+    const result = Object.create(null);
+    for (const key of Reflect.ownKeys(value)) {
+        if (typeof key !== 'string' || reserved.has(key))
+            throw new TypeError('Invalid record key');
+        const desc = Object.getOwnPropertyDescriptor(value, key);
+        if (!desc || !('value' in desc) || !desc.enumerable)
+            throw new TypeError('Expected enumerable data property');
+        result[key] = desc.value;
+    }
+    return result;
+}
+function exact(record, keys) {
+    if (Object.keys(record).length !== keys.length || keys.some(k => !Object.hasOwn(record, k)))
+        throw new TypeError('Unexpected or missing field');
+}
+function array(value, max) {
+    if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype || value.length > max || Reflect.ownKeys(value).length !== value.length + 1)
+        throw new TypeError('Invalid array');
+    const result = [];
+    for (let i = 0; i < value.length; i++) {
+        const desc = Object.getOwnPropertyDescriptor(value, String(i));
+        if (!desc || !('value' in desc))
+            throw new TypeError('Invalid array element');
+        result.push(desc.value);
+    }
+    return result;
+}
+function readRule(input) {
+    const r = plain(input);
+    if (typeof r.name !== 'string' || !fieldName.test(r.name) || reserved.has(r.name))
+        throw new TypeError('Invalid field name');
+    if (r.type === 'ref' || r.type === 'refs') {
+        exact(r, ['name', 'type', 'target', 'edge']);
+        if (typeof r.target !== 'string' || !segment.test(r.target) || (r.edge !== 'dependency' && r.edge !== 'link'))
+            throw new TypeError('Invalid reference rule');
+        return Object.freeze({ name: r.name, type: r.type, target: r.target, edge: r.edge });
+    }
+    exact(r, ['name', 'type']);
+    if (r.type !== 'text' && r.type !== 'integer' && r.type !== 'boolean')
+        throw new TypeError('Unknown field type');
+    return Object.freeze({ name: r.name, type: r.type });
+}
+function readSchema(input) {
+    const r = plain(input);
+    exact(r, ['kind', 'version', 'fields']);
+    if (typeof r.kind !== 'string' || !segment.test(r.kind) || typeof r.version !== 'number' || !Number.isSafeInteger(r.version) || r.version < 1)
+        throw new TypeError('Invalid schema identity');
+    const fields = array(r.fields, 64).map(readRule);
+    if (new Set(fields.map(f => f.name)).size !== fields.length)
+        throw new TypeError('Duplicate schema field');
+    return Object.freeze({ kind: r.kind, version: r.version, fields: Object.freeze(fields) });
+}
+function readValue(rule, value) {
+    if (rule.type === 'text' && typeof value === 'string' && value.length <= 4096 && value.trim().length > 0)
+        return value;
+    if (rule.type === 'integer' && typeof value === 'number' && Number.isSafeInteger(value))
+        return value;
+    if (rule.type === 'boolean' && typeof value === 'boolean')
+        return value;
+    if (rule.type === 'ref' || rule.type === 'refs') {
+        const check = (v) => {
+            if (!isDefinitionId(v) || v.split(':')[1] !== rule.target)
+                throw new TypeError('Invalid reference: ' + rule.name);
+            return v;
+        };
+        if (rule.type === 'ref')
+            return check(value);
+        const refs = array(value, 256).map(check);
+        if (new Set(refs).size !== refs.length)
+            throw new TypeError('Duplicate reference: ' + rule.name);
+        return Object.freeze(refs);
+    }
+    throw new TypeError('Invalid field: ' + rule.name);
+}
+/** Schemas are installed by trusted engine modules; content only supplies data. */
+function createSchemaRegistry(inputs) {
+    const schemas = new Map();
+    for (const input of array(inputs, 256)) {
+        const schema = readSchema(input);
+        const key = schema.kind + ':' + schema.version;
+        if (schemas.has(key))
+            throw new TypeError('Duplicate schema: ' + key);
+        schemas.set(key, schema);
+    }
+    for (const schema of schemas.values())
+        for (const rule of schema.fields) {
+            if ((rule.type === 'ref' || rule.type === 'refs') && ![...schemas.values()].some(s => s.kind === rule.target))
+                throw new TypeError('Unknown target kind: ' + rule.target);
+        }
+    function parse(input) {
+        const r = plain(input);
+        exact(r, ['id', 'kind', 'version', 'fields']);
+        if (!isDefinitionId(r.id) || typeof r.kind !== 'string' || r.id.split(':')[1] !== r.kind || typeof r.version !== 'number' || !Number.isSafeInteger(r.version))
+            throw new TypeError('Invalid definition identity');
+        const schema = schemas.get(r.kind + ':' + r.version);
+        if (!schema)
+            throw new TypeError('Unsupported schema version or kind');
+        const values = plain(r.fields);
+        exact(values, schema.fields.map(f => f.name));
+        const fields = Object.create(null);
+        for (const rule of schema.fields)
+            fields[rule.name] = readValue(rule, values[rule.name]);
+        return Object.freeze({ id: r.id, kind: r.kind, version: r.version, fields: Object.freeze(fields) });
+    }
+    function parseCatalog(input) {
+        const seen = new Set();
+        return Object.freeze(array(input, 10000).map(raw => {
+            const def = parse(raw);
+            if (seen.has(def.id))
+                throw new TypeError('Duplicate definition: ' + def.id);
+            seen.add(def.id);
+            return def;
+        }));
+    }
+    return Object.freeze({ parse, parseCatalog, schema: (kind, version) => schemas.get(kind + ':' + version) });
+}
+
+return Object.freeze({isDefinitionId,readValue,createSchemaRegistry});
+})();
+modules["packages/effect-system/src/expressions.js"]=(()=>{
+const units = ['scalar', 'points', 'seconds', 'distance', 'count', 'per-second'];
+const variables = ['owner-health', 'target-health', 'owner-max-health', 'target-max-health'];
+const bound = 10n ** 18n;
+const abs = (n) => n < 0n ? -n : n;
+function rational(n, d) {
+    if (d === 0n)
+        throw new RangeError('Division by zero');
+    if (d < 0n) {
+        n = -n;
+        d = -d;
+    }
+    let a = abs(n), b = d;
+    while (b !== 0n) {
+        const t = a % b;
+        a = b;
+        b = t;
+    }
+    n /= a;
+    d /= a;
+    if (abs(n) > bound || d > bound)
+        throw new RangeError('Expression magnitude limit');
+    return { n, d };
+}
+function decimal(v) {
+    if (typeof v !== 'string' || !/^-?(?:0|[1-9][0-9]{0,11})(?:\.[0-9]{1,6})?$/.test(v))
+        throw new TypeError('Invalid exact decimal');
+    const [, fraction = ''] = v.split('.');
+    return rational(BigInt(v.replace('.', '')), 10n ** BigInt(fraction.length));
+}
+function record(v, keys) {
+    if (!v || typeof v !== 'object' || ![Object.prototype, null].includes(Object.getPrototypeOf(v)) || Reflect.ownKeys(v).length !== keys.length)
+        throw new TypeError('Invalid expression record');
+    const out = Object.create(null);
+    for (const k of keys) {
+        const d = Object.getOwnPropertyDescriptor(v, k);
+        if (!d || !('value' in d))
+            throw new TypeError('Invalid expression field');
+        out[k] = d.value;
+    }
+    return out;
+}
+function kind(v) { return v && typeof v === 'object' ? Object.getOwnPropertyDescriptor(v, 'kind')?.value : undefined; }
+function compile(input, depth, budget) {
+    if (depth > 12 || --budget.left < 0)
+        throw new RangeError('Expression complexity limit');
+    const k = kind(input);
+    if (k === 'literal') {
+        const r = record(input, ['kind', 'unit', 'value']);
+        if (!units.includes(r.unit))
+            throw new TypeError('Unknown unit');
+        const value = decimal(r.value);
+        return { unit: r.unit, run: () => value };
+    }
+    if (k === 'variable') {
+        const r = record(input, ['kind', 'name']);
+        if (!variables.includes(r.name))
+            throw new TypeError('Unknown variable');
+        const name = r.name;
+        return { unit: 'points', run: values => { const v = Object.hasOwn(values, name) ? values[name] : undefined; if (typeof v !== 'number' || !Number.isSafeInteger(v) || v < 0 || v > 1e9)
+                throw new TypeError('Missing or invalid variable: ' + name); return rational(BigInt(v), 1n); } };
+    }
+    if (k !== 'add' && k !== 'subtract' && k !== 'multiply' && k !== 'divide')
+        throw new TypeError('Unsupported expression operation');
+    const r = record(input, ['kind', 'left', 'right']);
+    const l = compile(r.left, depth + 1, budget), h = compile(r.right, depth + 1, budget);
+    let unit;
+    if (k === 'add' || k === 'subtract') {
+        if (l.unit !== h.unit)
+            throw new TypeError('Unit mismatch');
+        unit = l.unit;
+    }
+    else if (k === 'multiply') {
+        if (l.unit === 'scalar')
+            unit = h.unit;
+        else if (h.unit === 'scalar')
+            unit = l.unit;
+        else if ((l.unit === 'seconds' && h.unit === 'per-second') || (h.unit === 'seconds' && l.unit === 'per-second'))
+            unit = 'count';
+        else
+            throw new TypeError('Unsupported unit product');
+    }
+    else {
+        if (h.unit === 'scalar')
+            unit = l.unit;
+        else if (l.unit === h.unit)
+            unit = 'scalar';
+        else if (l.unit === 'count' && h.unit === 'seconds')
+            unit = 'per-second';
+        else if (l.unit === 'count' && h.unit === 'per-second')
+            unit = 'seconds';
+        else
+            throw new TypeError('Unsupported unit quotient');
+    }
+    return { unit, run: values => { const a = l.run(values), b = h.run(values); return k === 'add' ? rational(a.n * b.d + b.n * a.d, a.d * b.d) : k === 'subtract' ? rational(a.n * b.d - b.n * a.d, a.d * b.d) : k === 'multiply' ? rational(a.n * b.n, a.d * b.d) : rational(a.n * b.d, a.d * b.n); } };
+}
+/** Compiled closures are trusted implementation artifacts, not authored executable data. */
+function compileExpression(input) {
+    const node = compile(input, 1, { left: 127 });
+    return Object.freeze({ unit: node.unit, evaluate: (values) => { const v = node.run(values); return Object.freeze({ numerator: v.n.toString(), denominator: v.d.toString(), unit: node.unit }); } });
+}
+function compileComparison(input) {
+    const r = record(input, ['operator', 'left', 'right']);
+    const op = r.operator;
+    if (op !== 'lt' && op !== 'lte' && op !== 'eq' && op !== 'ne' && op !== 'gte' && op !== 'gt')
+        throw new TypeError('Unsupported comparison');
+    const budget = { left: 127 }, l = compile(r.left, 1, budget), h = compile(r.right, 1, budget);
+    if (l.unit !== h.unit)
+        throw new TypeError('Comparison unit mismatch');
+    return Object.freeze({ evaluate: (values) => { const a = l.run(values), b = h.run(values), delta = a.n * b.d - b.n * a.d; return op === 'lt' ? delta < 0n : op === 'lte' ? delta <= 0n : op === 'eq' ? delta === 0n : op === 'ne' ? delta !== 0n : op === 'gte' ? delta >= 0n : delta > 0n; } });
+}
+/** Positive integer effect amounts retain M1 contract; exact half-up once at the boundary. */
+function compileAmount(input) {
+    const node = compile(input, 1, { left: 127 });
+    if (node.unit !== 'points')
+        throw new TypeError('Effect amount requires points');
+    return Object.freeze({ evaluate: (values) => { const { n, d } = node.run(values); if (n < 0n)
+            throw new RangeError('Negative effect amount'); const rounded = (2n * n + d) / (2n * d); if (rounded < 1n || rounded > 1000000000n)
+            throw new RangeError('Effect amount outside bounds'); return Number(rounded); } });
+}
+
+return Object.freeze({compileExpression,compileComparison,compileAmount});
+})();
+modules["packages/effect-system/src/rules.js"]=(()=>{
+const {isDefinitionId}=modules["packages/content-schema/src/registry.js"];
+const {compileAmount, compileComparison}=modules["packages/effect-system/src/expressions.js"];
+const EVENTS = ['action', 'attack', 'cast', 'hit', 'periodic-tick', 'damage-taken', 'round-start', 'round-end'];
+const SCOPES = ['owner-source', 'owner-target', 'any'];
+const SELECTORS = ['self', 'event-source', 'event-target', 'allies', 'enemies'];
+const DAMAGE = ['physical', 'fire', 'cold', 'electric', 'water', 'earth', 'acid', 'light', 'force', 'holy', 'dark', 'soul'];
+const token = /^[a-z0-9][a-z0-9-]{0,95}$/;
+const validToken = (v) => typeof v === 'string' && token.test(v);
+function record(v, keys) {
+    if (!v || typeof v !== 'object' || Array.isArray(v) || Object.keys(v).length !== keys.length || keys.some(k => !Object.hasOwn(v, k)))
+        throw new TypeError('Invalid rule record');
+    return v;
+}
+function choice(v, values) {
+    if (typeof v !== 'string' || !values.includes(v))
+        throw new TypeError('Unsupported rule choice');
+    return v;
+}
+function integer(v, min, max) {
+    if (typeof v !== 'number' || !Number.isSafeInteger(v) || v < min || v > max)
+        throw new RangeError('Invalid rule integer');
+    return v;
+}
+function list(v, max) {
+    if (!Array.isArray(v) || v.length > max)
+        throw new RangeError('Invalid rule list');
+    return v;
+}
+function condition(v) {
+    const kind = v?.kind;
+    if (kind === 'compare') {
+        const r = record(v, ['kind', 'comparison']);
+        return Object.freeze({ kind, comparison: compileComparison(r.comparison) });
+    }
+    if (kind === 'target-health-below') {
+        const r = record(v, ['kind', 'value']);
+        return Object.freeze({ kind, value: integer(r.value, 0, 1_000_000_000) });
+    }
+    if (kind === 'event-tag' || kind === 'target-tag') {
+        const r = record(v, ['kind', 'tag']);
+        if (!validToken(r.tag))
+            throw new TypeError('Invalid condition tag');
+        return Object.freeze({ kind, tag: r.tag });
+    }
+    throw new TypeError('Unsupported condition');
+}
+function operation(v) {
+    const kind = v?.kind;
+    if (kind === 'calculated-damage') {
+        const r = record(v, ['kind', 'amount', 'damageType']);
+        return Object.freeze({ kind, amount: compileAmount(r.amount), damageType: choice(r.damageType, DAMAGE) });
+    }
+    if (kind === 'calculated-heal') {
+        const r = record(v, ['kind', 'amount']);
+        return Object.freeze({ kind, amount: compileAmount(r.amount) });
+    }
+    if (kind === 'increase-damage') {
+        const r = record(v, ['kind', 'amount', 'damageType']);
+        return Object.freeze({ kind, amount: integer(r.amount, 0, 1_000_000), damageType: choice(r.damageType, DAMAGE) });
+    }
+    if (kind === 'damage') {
+        const r = record(v, ['kind', 'amount', 'damageType']);
+        return Object.freeze({ kind, amount: integer(r.amount, 1, 1_000_000_000), damageType: choice(r.damageType, DAMAGE) });
+    }
+    if (kind === 'heal') {
+        const r = record(v, ['kind', 'amount']);
+        return Object.freeze({ kind, amount: integer(r.amount, 1, 1_000_000_000) });
+    }
+    throw new TypeError('Unsupported operation');
+}
+function parseRule(v) {
+    const limited = v !== null && typeof v === 'object' && Object.hasOwn(v, 'limit');
+    const keys = ['id', 'priority', 'trigger', 'conditions', 'selector', 'operations'];
+    const r = record(v, limited ? [...keys, 'limit'] : keys);
+    if (!isDefinitionId(r.id) || r.id.split(':')[1] !== 'rule')
+        throw new TypeError('Invalid rule ID');
+    const trigger = record(r.trigger, ['event', 'scope']);
+    const operations = list(r.operations, 8).map(operation);
+    if (!operations.length)
+        throw new TypeError('Empty operations');
+    return Object.freeze({ ...(limited ? { limit: integer(r.limit, 1, 128) } : {}), id: r.id, priority: integer(r.priority, -1000, 1000), trigger: Object.freeze({ event: choice(trigger.event, EVENTS), scope: choice(trigger.scope, SCOPES) }), conditions: Object.freeze(list(r.conditions, 16).map(condition)), selector: choice(r.selector, SELECTORS), operations: Object.freeze(operations) });
+}
+/** Authored rule input is bounded JSON, not executable JavaScript. */
+function parseRules(text) {
+    if (typeof text !== 'string' || text.length > 128000)
+        throw new RangeError('Rule text limit');
+    const r = record(JSON.parse(text), ['version', 'rules']);
+    if (r.version !== 1)
+        throw new TypeError('Unsupported rule version');
+    const rules = list(r.rules, 128).map(parseRule);
+    if (new Set(rules.map(x => x.id)).size !== rules.length)
+        throw new TypeError('Duplicate rule ID');
+    return Object.freeze(rules.sort((a, b) => a.priority - b.priority || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)));
+}
+function tagsValid(tags) { return Array.isArray(tags) && tags.length <= 64 && tags.every(validToken); }
+/** Caller supplies authoritative eligible actors and legal source bindings. Intents never mutate or dispatch events. */
+function evaluateRules(text, context) {
+    return compileRuleEvaluator(text)(context);
+}
+/** Trusted caller may charge shared dispatch budgets; no authored callbacks. */
+function compileRuleEvaluator(text) {
+    const rules = parseRules(text);
+    return (context, charge = () => { }, trace) => {
+        const { event, ownerId, sourceDefinitionId } = context;
+        if (!isDefinitionId(sourceDefinitionId) || !validToken(ownerId) || !validToken(event.id) || !EVENTS.includes(event.kind) || !tagsValid(event.tags) || !Array.isArray(context.actors) || context.actors.length > 128)
+            throw new TypeError('Invalid rule context');
+        const actors = [...context.actors].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+        const byId = new Map();
+        for (const a of actors) {
+            if (!validToken(a.id) || !validToken(a.team) || typeof a.eligible !== 'boolean' || !tagsValid(a.tags) || byId.has(a.id))
+                throw new TypeError('Invalid or duplicate actor');
+            integer(a.health, 0, 1_000_000_000);
+            if (a.maxHealth !== undefined)
+                integer(a.maxHealth, a.health, 1_000_000_000);
+            byId.set(a.id, a);
+        }
+        const owner = byId.get(ownerId);
+        if (!owner || !byId.has(event.sourceId) || (event.targetId !== null && !byId.has(event.targetId)))
+            throw new TypeError('Unknown event actor');
+        const intents = [];
+        for (const rule of rules) {
+            charge(1);
+            const report = (stage, targetId, outcome, detail) => trace?.(Object.freeze({ ruleId: rule.id, sourceDefinitionId, ownerId, eventId: event.id, priority: rule.priority, stage, targetId, outcome, detail }));
+            const eventMatch = rule.trigger.event === event.kind;
+            const scopeMatch = rule.trigger.scope === 'any' || (rule.trigger.scope === 'owner-source' ? event.sourceId === ownerId : event.targetId === ownerId);
+            if (trace)
+                report('trigger', null, eventMatch && scopeMatch ? 'matched' : 'skipped', `When ${rule.trigger.event}; event ${event.kind}; scope ${rule.trigger.scope}; source ${event.sourceId}; target ${event.targetId ?? 'none'}; owner ${ownerId}. ${!eventMatch ? 'Event differs.' : !scopeMatch ? 'Source scope does not match.' : 'Event and source scope match.'}`);
+            if (!eventMatch || !scopeMatch)
+                continue;
+            let matchedTargets = 0;
+            for (const target of actors) {
+                if (matchedTargets === (rule.limit ?? 128)) {
+                    if (trace)
+                        report('limit', null, 'skipped', `Target limit ${matchedTargets} reached; remaining actors not evaluated.`);
+                    break;
+                }
+                charge(1);
+                const selected = rule.selector === 'self' ? target.id === ownerId : rule.selector === 'event-source' ? target.id === event.sourceId : rule.selector === 'event-target' ? target.id === event.targetId : rule.selector === 'allies' ? target.team === owner.team && target.id !== ownerId : target.team !== owner.team;
+                if (trace)
+                    report('target', target.id, target.eligible && selected ? 'matched' : 'skipped', `${rule.selector}: ${!target.eligible ? 'actor ineligible' : selected ? 'selector matched' : 'selector did not match'}.`);
+                if (!target.eligible || !selected)
+                    continue;
+                const values = { 'owner-health': owner.health, 'target-health': target.health, ...(owner.maxHealth === undefined ? {} : { 'owner-max-health': owner.maxHealth }), ...(target.maxHealth === undefined ? {} : { 'target-max-health': target.maxHealth }) };
+                if (!rule.conditions.every((c, index) => {
+                    charge(c.kind === 'compare' ? 127 : 1);
+                    const passed = c.kind === 'compare' ? c.comparison.evaluate(values) : c.kind === 'target-health-below' ? target.health < c.value : c.kind === 'event-tag' ? event.tags.includes(c.tag) : target.tags.includes(c.tag);
+                    if (trace) {
+                        const detail = c.kind === 'compare' ? `Exact comparison with ${JSON.stringify(values)}` : c.kind === 'target-health-below' ? `Health ${target.health} below ${c.value}` : `${c.kind} requires ${c.tag}; present tags: ${(c.kind === 'event-tag' ? event.tags : target.tags).join(', ') || 'none'}`;
+                        report('condition', target.id, passed ? 'matched' : 'skipped', `Condition ${index + 1}: ${detail}.${passed ? '' : ' Remaining conditions not evaluated.'}`);
+                    }
+                    return passed;
+                }))
+                    continue;
+                matchedTargets++;
+                for (const op of rule.operations) {
+                    charge(op.kind === 'calculated-damage' || op.kind === 'calculated-heal' ? 127 : 1, 1);
+                    const resolved = op.kind === 'calculated-damage' ? Object.freeze({ kind: 'damage', amount: op.amount.evaluate(values), damageType: op.damageType }) : op.kind === 'calculated-heal' ? Object.freeze({ kind: 'heal', amount: op.amount.evaluate(values) }) : op;
+                    intents.push(Object.freeze({ ruleId: rule.id, sourceDefinitionId, ownerId, eventId: event.id, targetId: target.id, operation: resolved }));
+                    if (trace)
+                        report('intent', target.id, 'emitted', `${op.kind}: ${resolved.amount} ${resolved.kind === 'increase-damage' ? 'basis points' : 'points'}${resolved.kind === 'heal' ? '' : ' ' + resolved.damageType}. Intent only; no resource mutation.`);
+                }
+            }
+        }
+        return Object.freeze(intents);
+    };
+}
+/** Inspection uses the same evaluator and charge points. Output is bounded and never mutates resources. */
+function inspectRules(text, context) {
+    const trace = [];
+    let truncated = false, work = 0, count = 0;
+    const intents = compileRuleEvaluator(text)(context, (w, n = 0) => { work += w; count += n; if (work > 100000 || count > 4096)
+        throw RangeError('Inspection budget exceeded'); }, row => { if (trace.length < 4096)
+        trace.push(row);
+    else
+        truncated = true; });
+    return Object.freeze({ intents, trace: Object.freeze(trace), truncated, usage: Object.freeze({ work, intents: count }) });
+}
+/** Apply additive increases to the matching damage component of one resolved hit and target. */
+function resolveDamageComponent(base, damageType, eventId, targetId, intents, inspect) {
+    integer(base, 0, 1_000_000_000);
+    choice(damageType, DAMAGE);
+    let bps = 0n;
+    const rows = [];
+    for (const intent of intents) {
+        const op = intent.operation;
+        const reason = intent.eventId !== eventId ? 'event' : intent.targetId !== targetId ? 'target' : op.kind !== 'increase-damage' ? 'operation' : op.damageType !== damageType ? 'component' : 'applied';
+        if (reason === 'applied')
+            bps += BigInt(op.amount);
+        if (inspect)
+            rows.push(Object.freeze({ intent, reason }));
+    }
+    const value = (BigInt(base) * (10000n + bps)) / 10000n;
+    if (value > 1000000000n)
+        throw RangeError('Damage component exceeds point limit');
+    return Object.freeze({ base, damageType, eventId, targetId, additiveBasisPoints: bps.toString(), numerator: (BigInt(base) * (10000n + bps)).toString(), denominator: '10000', result: Number(value), rows: Object.freeze(rows) });
+}
+function inspectDamageComponent(base, damageType, eventId, targetId, intents) {
+    return resolveDamageComponent(base, damageType, eventId, targetId, intents, true);
+}
+function increasedDamageComponent(base, damageType, eventId, targetId, intents) {
+    return resolveDamageComponent(base, damageType, eventId, targetId, intents, false).result;
+}
+
+return Object.freeze({parseRules,evaluateRules,compileRuleEvaluator,inspectRules,inspectDamageComponent,increasedDamageComponent});
+})();
+modules["packages/persistence/src/storage-record.js"]=(()=>{
+function fields(value, names) {
+    if (!value || typeof value !== 'object' || ![Object.prototype, null].includes(Object.getPrototypeOf(value)) || Reflect.ownKeys(value).length !== names.length)
+        throw new TypeError('Invalid storage record');
+    const out = Object.create(null);
+    for (const name of names) {
+        const d = Object.getOwnPropertyDescriptor(value, name);
+        if (!d || !d.enumerable || !('value' in d))
+            throw new TypeError('Invalid storage field: ' + name);
+        out[name] = d.value;
+    }
+    return out;
+}
+function storageKey(value) {
+    if (typeof value !== 'string' || !/^(profile|draft|lab|content):[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(value) || value !== value.trim())
+        throw new TypeError('Invalid storage key');
+    return value;
+}
+function revision(value) {
+    if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0)
+        throw new TypeError('Invalid storage revision');
+    return value === 0 ? 0 : value;
+}
+function payload(value) {
+    if (typeof value !== 'string' || value.length > 1048576)
+        throw new TypeError('Invalid storage payload size');
+    JSON.parse(value); // opaque JSON; caller validates domain schema before use
+    return value;
+}
+function readStorageRecord(value) {
+    if (value === undefined)
+        return null;
+    const r = fields(value, ['version', 'revision', 'payload']);
+    if (r.version !== 1)
+        throw new TypeError('Unsupported storage record version');
+    return Object.freeze({ version: 1, revision: revision(r.revision), payload: payload(r.payload) });
+}
+function prepareStorageWrites(input) {
+    if (!Array.isArray(input) || Object.getPrototypeOf(input) !== Array.prototype || input.length < 1 || input.length > 32 || Reflect.ownKeys(input).length !== input.length + 1)
+        throw new TypeError('Invalid storage batch');
+    const keys = new Set(), writes = [];
+    for (let i = 0; i < input.length; i++) {
+        const d = Object.getOwnPropertyDescriptor(input, String(i));
+        if (!d || !d.enumerable || !('value' in d))
+            throw new TypeError('Invalid storage write');
+        const r = fields(d.value, ['key', 'expected', 'payload']);
+        const key = storageKey(r.key), expected = r.expected === null ? null : revision(r.expected);
+        if (keys.has(key))
+            throw new TypeError('Duplicate storage key');
+        keys.add(key);
+        writes.push(Object.freeze({ key, expected, payload: payload(r.payload) }));
+    }
+    return Object.freeze(writes);
+}
+function nextStorageRecord(current, write) {
+    if ((current?.revision ?? null) !== write.expected)
+        throw new RangeError('Stale storage revision');
+    if (current?.revision === Number.MAX_SAFE_INTEGER)
+        throw new RangeError('Storage revision exhausted');
+    return Object.freeze({ version: 1, revision: current === null ? 0 : current.revision + 1, payload: write.payload });
+}
+
+return Object.freeze({storageKey,readStorageRecord,prepareStorageWrites,nextStorageRecord});
+})();
+modules["packages/persistence/browser/indexeddb.js"]=(()=>{
+const {storageKey, readStorageRecord, prepareStorageWrites, nextStorageRecord}=modules["packages/persistence/src/storage-record.js"];
+const STORE = 'records';
+/** Private local storage only; injected factory permits actual browser testing. */
+function openIndexedStorage(factory, name = 'aga-local-v1') {
+    if (!/^aga-[a-z0-9-]{1,64}$/.test(name) || name !== name.trim())
+        throw new TypeError('Invalid database name');
+    return new Promise((resolve, reject) => {
+        const req = factory.open(name, 1);
+        let blocked = false;
+        req.onblocked = () => { blocked = true; reject(new Error('Storage upgrade blocked')); };
+        req.onupgradeneeded = () => {
+            if (blocked) {
+                req.transaction.abort();
+                return;
+            }
+            req.result.createObjectStore(STORE);
+        };
+        req.onerror = () => reject(req.error ?? new Error('Storage open failed'));
+        req.onsuccess = () => {
+            if (blocked) {
+                req.result.close();
+                return;
+            }
+            resolve(adapter(req.result));
+        };
+    });
+}
+function adapter(db) {
+    let closed = false;
+    function close() { closed = true; db.close(); }
+    db.onversionchange = close;
+    function transaction(mode) {
+        if (closed)
+            throw new Error('Storage closed');
+        return db.transaction(STORE, mode);
+    }
+    function read(input) {
+        const key = storageKey(input);
+        return new Promise((resolve, reject) => {
+            const tx = transaction('readonly');
+            let value = null, failure;
+            tx.oncomplete = () => resolve(value);
+            tx.onabort = () => reject(failure ?? tx.error ?? new Error('Storage read aborted'));
+            const req = tx.objectStore(STORE).get(key);
+            req.onsuccess = () => {
+                try {
+                    value = readStorageRecord(req.result);
+                }
+                catch (error) {
+                    failure = error;
+                    tx.abort();
+                }
+            };
+        });
+    }
+    function write(input) {
+        const writes = prepareStorageWrites(input);
+        return new Promise((resolve, reject) => {
+            const tx = transaction('readwrite'), store = tx.objectStore(STORE);
+            const results = [];
+            let failure;
+            tx.oncomplete = () => resolve(Object.freeze(results));
+            tx.onabort = () => reject(failure ?? tx.error ?? new Error('Storage write aborted'));
+            function abort(error) { failure = error; tx.abort(); }
+            function step(i) {
+                const item = writes[i];
+                if (!item)
+                    return;
+                try {
+                    const req = store.get(item.key);
+                    req.onsuccess = () => {
+                        try {
+                            const record = nextStorageRecord(readStorageRecord(req.result), item);
+                            const put = store.put(record, item.key);
+                            put.onsuccess = () => { results.push(record); step(i + 1); };
+                        }
+                        catch (error) {
+                            abort(error);
+                        }
+                    };
+                }
+                catch (error) {
+                    abort(error);
+                }
+            }
+            step(0);
+        });
+    }
+    return Object.freeze({ read, write, close });
+}
+
+return Object.freeze({openIndexedStorage});
+})();
+modules["packages/contracts/src/statistics.js"]=(()=>{
+const STAT_MAX = 1_000_000_000;
+const BASIS_POINTS = 10_000;
+const ATTRIBUTE_IDS = Object.freeze(['might', 'finesse', 'constitution', 'intellect', 'spirit', 'presence']);
+function spec(unit, min, max = STAT_MAX) {
+    return Object.freeze({ unit, min, max });
+}
+const BASE_STATS = Object.freeze({
+    'stat:max-health': spec('points', 1),
+    'stat:max-mana': spec('points', 0),
+    'stat:max-aegis': spec('points', 0),
+    'stat:accuracy': spec('rating', 0),
+    'stat:armour': spec('rating', 0),
+    'stat:evasion': spec('rating', 0),
+    'stat:attack-speed': spec('modifier-bps', -9000, 90000),
+    'stat:cast-speed': spec('modifier-bps', -9000, 90000),
+    'stat:action-speed': spec('modifier-bps', -9000, 90000),
+    'stat:cooldown-recovery-rate': spec('modifier-bps', -9000, 90000),
+    'stat:critical-chance': spec('fraction-bps', 0, BASIS_POINTS),
+    'stat:critical-multiplier': spec('multiplier-bps', 0),
+    'stat:attack-dodge': spec('fraction-bps', 0, BASIS_POINTS),
+    'stat:spell-dodge': spec('fraction-bps', 0, BASIS_POINTS),
+    'stat:attack-block': spec('fraction-bps', 0, BASIS_POINTS),
+    'stat:spell-block': spec('fraction-bps', 0, BASIS_POINTS),
+    'stat:spell-suppression-chance': spec('fraction-bps', 0, BASIS_POINTS),
+    'stat:spell-suppression-effectiveness': spec('fraction-bps', 0, BASIS_POINTS),
+});
+function fields(input, keys) {
+    if (input === null || typeof input !== 'object' || ![null, Object.prototype].includes(Object.getPrototypeOf(input)) || Reflect.ownKeys(input).length !== keys.length)
+        throw new TypeError('Invalid statistic record');
+    const result = Object.create(null);
+    for (const key of keys) {
+        const d = Object.getOwnPropertyDescriptor(input, key);
+        if (!d || !d.enumerable || !('value' in d))
+            throw new TypeError('Invalid statistic field: ' + key);
+        result[key] = d.value;
+    }
+    return result;
+}
+function bounded(value, min, max) {
+    if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < min || value > max)
+        throw new RangeError('Statistic outside integer bounds');
+    return value === 0 ? 0 : value;
+}
+/** All six attributes are independent, required and unscaled. */
+function readAttributes(input) {
+    const r = fields(input, ATTRIBUTE_IDS);
+    const values = Object.fromEntries(ATTRIBUTE_IDS.map(id => [id, bounded(r[id], 0, STAT_MAX)]));
+    return Object.freeze(values);
+}
+function readStat(id, input) {
+    if (typeof id !== 'string' || !Object.hasOwn(BASE_STATS, id))
+        throw new TypeError('Unknown statistic');
+    const key = id, meta = BASE_STATS[key];
+    const r = fields(input, ['unit', 'value']);
+    if (r.unit !== meta.unit)
+        throw new TypeError('Incorrect native statistic unit');
+    return Object.freeze({ id: key, unit: meta.unit, value: bounded(r.value, meta.min, meta.max) });
+}
+/** Explicit adapter for exact D023 literals. Bps means raw value / 10000, not an applied modifier. */
+function statExpressionLiteral(input) {
+    const stat = readStat(input.id, { unit: input.unit, value: input.value });
+    if (stat.unit === 'rating')
+        throw new TypeError('Rating has no expression-unit adapter yet');
+    if (stat.unit === 'points')
+        return Object.freeze({ kind: 'literal', unit: 'points', value: String(stat.value) });
+    const n = Math.abs(stat.value);
+    const fraction = String(n % BASIS_POINTS).padStart(4, '0').replace(/0+$/, '');
+    const value = (stat.value < 0 ? '-' : '') + String(Math.floor(n / BASIS_POINTS)) + (fraction ? '.' + fraction : '');
+    return Object.freeze({ kind: 'literal', unit: 'scalar', value });
+}
+
+return Object.freeze({STAT_MAX,BASIS_POINTS,ATTRIBUTE_IDS,BASE_STATS,readAttributes,readStat,statExpressionLiteral});
+})();
+modules["packages/effect-system/src/effect-registry.js"]=(()=>{
+const {isDefinitionId}=modules["packages/content-schema/src/registry.js"];
+const {compileRuleEvaluator}=modules["packages/effect-system/src/rules.js"];
+const MAX_LIMITS = Object.freeze({ events: 128, depth: 12, work: 100000, intents: 4096 });
+const token = /^[a-z0-9][a-z0-9-]{0,95}$/;
+const validId = (v) => isDefinitionId(v) && v.split(':')[1] === 'effect';
+const cmp = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+function record(v, keys) {
+    if (!v || typeof v !== 'object' || Array.isArray(v) || Object.keys(v).length !== keys.length || keys.some(k => !Object.hasOwn(v, k)))
+        throw new TypeError('Invalid effect record');
+    return v;
+}
+/** Authored composition is data only. Explicit includes reuse rule groups on the same event. */
+function createEffectRegistry(text) {
+    if (typeof text !== 'string' || text.length > 512000)
+        throw new RangeError('Effect registry text limit');
+    const r = record(JSON.parse(text), ['version', 'effects']);
+    if (r.version !== 1 || !Array.isArray(r.effects) || r.effects.length > 128)
+        throw new TypeError('Invalid effect registry');
+    const entries = new Map();
+    for (const raw of r.effects) {
+        const e = record(raw, ['id', 'includes', 'rules']);
+        if (!validId(e.id) || entries.has(e.id) || !Array.isArray(e.includes) || e.includes.length > 16 || !e.includes.every(validId) || new Set(e.includes).size !== e.includes.length || typeof e.rules !== 'string')
+            throw new TypeError('Invalid effect entry');
+        entries.set(e.id, Object.freeze({ id: e.id, includes: Object.freeze([...e.includes].sort(cmp)), evaluate: compileRuleEvaluator(e.rules) }));
+    }
+    const heights = new Map(), active = new Set();
+    function height(id, depth) {
+        if (depth > MAX_LIMITS.depth)
+            throw new RangeError('Effect composition depth limit');
+        if (active.has(id))
+            throw new TypeError('Effect composition cycle');
+        const prior = heights.get(id);
+        if (prior !== undefined)
+            return prior;
+        const e = entries.get(id);
+        if (!e)
+            throw new TypeError('Unknown included effect');
+        active.add(id);
+        let h = 1;
+        for (const child of e.includes)
+            h = Math.max(h, 1 + height(child, depth + 1));
+        active.delete(id);
+        if (h > MAX_LIMITS.depth)
+            throw new RangeError('Effect composition depth limit');
+        heights.set(id, h);
+        return h;
+    }
+    for (const id of [...entries.keys()].sort(cmp))
+        height(id, 1);
+    /** Ordered, engine-supplied event plan. Parent must precede child; no event synthesis from intents. */
+    function runDispatch(events, limits, prepare, trace, complete) {
+        const cap = { ...limits };
+        for (const key of ['events', 'depth', 'work', 'intents'])
+            if (!Number.isSafeInteger(cap[key]) || cap[key] < 1 || cap[key] > MAX_LIMITS[key])
+                throw new RangeError('Invalid dispatch limit: ' + key);
+        if (!Array.isArray(events) || events.length > cap.events)
+            throw new RangeError('Event budget exceeded');
+        const depths = new Map();
+        const intents = [];
+        let work = 0, count = 0;
+        function charge(w, n = 0) { work += w; count += n; if (work > cap.work)
+            throw new RangeError('Evaluation budget exceeded'); if (count > cap.intents)
+            throw new RangeError('Intent budget exceeded'); }
+        for (const step of events) {
+            const item = prepare(step), start = intents.length;
+            const eventId = item.event.id;
+            if (typeof eventId !== 'string' || !token.test(eventId) || depths.has(eventId))
+                throw new TypeError('Duplicate or invalid event ID');
+            const parentDepth = item.parentId === null ? 0 : depths.get(item.parentId);
+            if (parentDepth === undefined)
+                throw new TypeError('Unknown or cyclic event ancestry');
+            const depth = parentDepth + 1;
+            if (depth > cap.depth)
+                throw new RangeError('Event depth limit');
+            depths.set(eventId, depth);
+            if (trace)
+                trace(Object.freeze({ kind: 'event', eventId, parentId: item.parentId, eventKind: item.event.kind, depth }));
+            if (!Array.isArray(item.bindings) || item.bindings.length > 128 || !Array.isArray(item.actors) || item.actors.length > 128)
+                throw new RangeError('Dispatch context limit');
+            const bindings = [...item.bindings].sort((a, b) => cmp(a.id, b.id));
+            const seen = new Set();
+            for (const b of bindings) {
+                if (typeof b.id !== 'string' || !token.test(b.id) || seen.has(b.id) || !entries.has(b.effectId))
+                    throw new TypeError('Invalid or duplicate effect binding');
+                seen.add(b.id);
+                const visited = new Set();
+                function visit(id, level) {
+                    charge(1);
+                    if (level + (heights.get(id) ?? 1) - 1 > cap.depth)
+                        throw new RangeError('Effect composition depth limit');
+                    const duplicate = visited.has(id);
+                    if (trace)
+                        trace(Object.freeze({ kind: 'effect', eventId, bindingId: b.id, effectId: id, sourceDefinitionId: b.sourceDefinitionId, depth: level, outcome: duplicate ? 'duplicate' : 'visited' }));
+                    if (duplicate)
+                        return;
+                    visited.add(id);
+                    const e = entries.get(id);
+                    charge(1 + item.actors.length);
+                    const result = e.evaluate({ ownerId: b.ownerId, sourceDefinitionId: b.sourceDefinitionId, event: item.event, actors: item.actors }, charge, trace ? decision => trace(Object.freeze({ kind: 'rule', bindingId: b.id, effectId: id, decision })) : undefined);
+                    for (const intent of result)
+                        intents.push(Object.freeze({ ...intent, bindingId: b.id, effectId: id }));
+                    for (const child of e.includes)
+                        visit(child, level + 1);
+                }
+                visit(b.effectId, depth);
+            }
+            if (complete)
+                complete(item, Object.freeze(intents.slice(start)));
+        }
+        return Object.freeze({ intents: Object.freeze(intents), usage: Object.freeze({ events: events.length, work, intents: count }) });
+    }
+    function dispatch(events, limits = MAX_LIMITS) { return runDispatch(events, limits, event => event); }
+    /** Trusted engine integration only: each event reads the staged state after the prior event.
+     * Hooks are not authored data; caller must stage changes privately and publish only on success. */
+    function inspectDispatchSequence(steps, prepare, complete, limits = MAX_LIMITS) {
+        const trace = [];
+        let truncated = false;
+        const result = runDispatch(steps, limits, prepare, row => { if (trace.length < 4096)
+            trace.push(row);
+        else
+            truncated = true; }, complete);
+        return Object.freeze({ ...result, trace: Object.freeze(trace), truncated });
+    }
+    function inspectDispatch(events, limits = MAX_LIMITS) { return inspectDispatchSequence(events, event => event, () => { }, limits); }
+    return Object.freeze({ dispatch, inspectDispatch, inspectDispatchSequence });
+}
+
+return Object.freeze({MAX_LIMITS,createEffectRegistry});
+})();
+modules["packages/combat/src/intrinsic-statistics.js"]=(()=>{
+const {ATTRIBUTE_IDS, BASE_STATS, BASIS_POINTS, STAT_MAX, readAttributes, readStat}=modules["packages/contracts/src/statistics.js"];
+const RESOURCE_IDS = Object.freeze(['health', 'mana', 'aegis']);
+const ids = Object.freeze(Object.keys(BASE_STATS));
+const maximumId = Object.freeze({ health: 'stat:max-health', mana: 'stat:max-mana', aegis: 'stat:max-aegis' });
+function fields(input, keys) {
+    if (input === null || typeof input !== 'object' || ![null, Object.prototype].includes(Object.getPrototypeOf(input)) || Reflect.ownKeys(input).length !== keys.length)
+        throw new TypeError('Invalid statistics record');
+    const result = Object.create(null);
+    for (const key of keys) {
+        const d = Object.getOwnPropertyDescriptor(input, key);
+        if (!d || !d.enumerable || !('value' in d))
+            throw new TypeError('Invalid statistics field: ' + key);
+        result[key] = d.value;
+    }
+    return result;
+}
+function integer(v, min, max) {
+    if (typeof v !== 'number' || !Number.isSafeInteger(v) || v < min || v > max)
+        throw new RangeError('Statistics integer outside bounds');
+    return v === 0 ? 0 : v;
+}
+function readIntrinsicStats(input) {
+    const raw = fields(input, ids);
+    return Object.freeze(Object.fromEntries(ids.map(id => [id, readStat(id, { unit: BASE_STATS[id].unit, value: raw[id] }).value])));
+}
+/** Coefficient is signed 1/10000 of the destination native unit per attribute point. */
+function deriveIntrinsicStats(baseInput, attributeInput, coefficients) {
+    const base = readIntrinsicStats(baseInput), attributes = readAttributes(attributeInput);
+    if (!Array.isArray(coefficients) || coefficients.length > ATTRIBUTE_IDS.length * ids.length || Reflect.ownKeys(coefficients).length !== coefficients.length + 1)
+        throw new TypeError('Invalid coefficient list');
+    const sums = new Map(), seen = new Set();
+    for (let i = 0; i < coefficients.length; i++) {
+        const d = Object.getOwnPropertyDescriptor(coefficients, String(i));
+        if (!d || !d.enumerable || !('value' in d))
+            throw new TypeError('Invalid coefficient entry');
+        const row = fields(d.value, ['attribute', 'stat', 'unit', 'coefficient']);
+        if (!ATTRIBUTE_IDS.includes(row.attribute) || typeof row.stat !== 'string' || !Object.hasOwn(BASE_STATS, row.stat))
+            throw new TypeError('Unknown coefficient destination or attribute');
+        const stat = row.stat, attribute = row.attribute;
+        if (row.unit !== BASE_STATS[stat].unit)
+            throw new TypeError('Coefficient unit mismatch');
+        const key = attribute + '/' + stat;
+        if (seen.has(key))
+            throw new TypeError('Duplicate coefficient pair');
+        seen.add(key);
+        const amount = integer(row.coefficient, -STAT_MAX, STAT_MAX);
+        sums.set(stat, (sums.get(stat) ?? 0n) + BigInt(attributes[attribute]) * BigInt(amount));
+    }
+    const output = { ...base };
+    for (const id of ids) {
+        const value = BigInt(base[id]) + (sums.get(id) ?? 0n) / BigInt(BASIS_POINTS);
+        const { min, max } = BASE_STATS[id];
+        if (value < BigInt(min) || value > BigInt(max))
+            throw new RangeError('Derived statistic outside bounds: ' + id);
+        output[id] = Number(value);
+    }
+    return Object.freeze(output);
+}
+function pools(stats, currents) {
+    const raw = fields(currents, RESOURCE_IDS);
+    return Object.freeze(Object.fromEntries(RESOURCE_IDS.map(id => {
+        const maximum = stats[maximumId[id]];
+        return [id, Object.freeze({ current: integer(raw[id], 0, maximum), maximum })];
+    })));
+}
+/** Explicit creation/restore inputs, never an implicit refill. */
+function createStatSnapshot(base, attributes, coefficients, currents) {
+    const stats = deriveIntrinsicStats(base, attributes, coefficients);
+    return Object.freeze({ stats, resources: pools(stats, currents) });
+}
+/** Caller supplies authoritative previous snapshot. Validate it; return a new snapshot or throw. */
+function recalculateStatSnapshot(previous, base, attributes, coefficients) {
+    const old = fields(previous, ['stats', 'resources']);
+    const oldStats = readIntrinsicStats(old.stats), oldPools = fields(old.resources, RESOURCE_IDS);
+    const nextStats = deriveIntrinsicStats(base, attributes, coefficients);
+    const currents = Object.fromEntries(RESOURCE_IDS.map(id => {
+        const pool = fields(oldPools[id], ['current', 'maximum']);
+        const maximum = oldStats[maximumId[id]];
+        if (pool.maximum !== maximum)
+            throw new TypeError('Resource maximum mismatch');
+        return [id, Math.min(integer(pool.current, 0, maximum), nextStats[maximumId[id]])];
+    }));
+    return Object.freeze({ stats: nextStats, resources: pools(nextStats, currents) });
+}
+
+return Object.freeze({RESOURCE_IDS,readIntrinsicStats,deriveIntrinsicStats,createStatSnapshot,recalculateStatSnapshot});
+})();
+modules["packages/combat/src/stat-modifiers.js"]=(()=>{
+const {BASE_STATS, BASIS_POINTS, STAT_MAX, readStat}=modules["packages/contracts/src/statistics.js"];
+const {isDefinitionId}=modules["packages/content-schema/src/registry.js"];
+const {readIntrinsicStats, recalculateStatSnapshot, RESOURCE_IDS}=modules["packages/combat/src/intrinsic-statistics.js"];
+const scale = BigInt(BASIS_POINTS);
+const keys = Object.freeze(Object.keys(BASE_STATS));
+const cmp = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+const token = /^[a-z0-9][a-z0-9-]{0,95}$/;
+function instance(v) {
+    if (typeof v !== 'string' || !/^i1-[0-9a-f]{32}-[0-9a-f]{16}$/.test(v) || v.endsWith('-0000000000000000'))
+        throw new TypeError('Invalid source instance');
+    return v;
+}
+function record(v, fields) {
+    if (v === null || typeof v !== 'object' || ![null, Object.prototype].includes(Object.getPrototypeOf(v)) || Reflect.ownKeys(v).length !== fields.length)
+        throw new TypeError('Invalid modifier record');
+    const out = Object.create(null);
+    for (const k of fields) {
+        const d = Object.getOwnPropertyDescriptor(v, k);
+        if (!d || !d.enumerable || !('value' in d))
+            throw new TypeError('Invalid modifier field: ' + k);
+        out[k] = d.value;
+    }
+    return out;
+}
+function list(v, max) {
+    if (!Array.isArray(v) || v.length > max || Reflect.ownKeys(v).length !== v.length + 1)
+        throw new TypeError('Invalid modifier list');
+    return Array.from({ length: v.length }, (_, i) => { const d = Object.getOwnPropertyDescriptor(v, String(i)); if (!d || !d.enumerable || !('value' in d))
+        throw new TypeError('Invalid modifier entry'); return d.value; });
+}
+function int(v, min, max) {
+    if (typeof v !== 'number' || !Number.isSafeInteger(v) || v < min || v > max)
+        throw new RangeError('Modifier integer outside bounds');
+    return v === 0 ? 0 : v;
+}
+function choose(v, allowed) {
+    if (typeof v !== 'string' || !allowed.includes(v))
+        throw new TypeError('Unknown modifier choice');
+    return v;
+}
+function statId(v) { if (typeof v !== 'string' || !Object.hasOwn(BASE_STATS, v))
+    throw new TypeError('Unknown modifier statistic'); return v; }
+function tag(v) { if (typeof v !== 'string' || !token.test(v))
+    throw new TypeError('Invalid condition tag'); return v; }
+function condition(v) {
+    if (v === null)
+        return null;
+    const kind = v && typeof v === 'object' ? Object.getOwnPropertyDescriptor(v, 'kind')?.value : undefined;
+    if (kind === 'tag') {
+        const r = record(v, ['kind', 'tag', 'present']);
+        if (typeof r.present !== 'boolean')
+            throw new TypeError('Invalid tag condition');
+        return Object.freeze({ kind, tag: tag(r.tag), present: r.present });
+    }
+    if (kind === 'resource') {
+        const r = record(v, ['kind', 'resource', 'comparison', 'thresholdBps']);
+        return Object.freeze({ kind, resource: choose(r.resource, RESOURCE_IDS), comparison: choose(r.comparison, ['lt', 'lte', 'eq', 'gte', 'gt']), thresholdBps: int(r.thresholdBps, 0, BASIS_POINTS) });
+    }
+    throw new TypeError('Unknown modifier condition');
+}
+function rows(v) {
+    const seen = new Set(), definitions = new Map();
+    return Object.freeze(list(v, 256).map(raw => {
+        const r = record(raw, ['sourceId', 'sourceDefinitionId', 'modifierId', 'stat', 'unit', 'scope', 'operation', 'amount', 'condition']);
+        const sourceId = instance(r.sourceId), stat = statId(r.stat), unit = BASE_STATS[stat].unit;
+        if (!isDefinitionId(r.sourceDefinitionId) || !isDefinitionId(r.modifierId) || r.modifierId.split(':')[1] !== 'modifier' || r.unit !== unit)
+            throw new TypeError('Invalid modifier provenance or unit');
+        const prior = definitions.get(sourceId);
+        if (prior !== undefined && prior !== r.sourceDefinitionId)
+            throw new TypeError('Inconsistent source definition');
+        definitions.set(sourceId, r.sourceDefinitionId);
+        const key = sourceId + '/' + r.modifierId;
+        if (seen.has(key))
+            throw new TypeError('Duplicate modifier identity');
+        seen.add(key);
+        const operation = choose(r.operation, ['flat', 'increased', 'reduced', 'more', 'less', 'override']);
+        // Overrides are absolute destination-native values, not percentages or deltas.
+        const amount = operation === 'override' ? readStat(stat, { unit, value: r.amount }).value : int(r.amount, operation === 'flat' ? -STAT_MAX : 0, operation === 'less' ? BASIS_POINTS : STAT_MAX);
+        return Object.freeze({ sourceId, sourceDefinitionId: r.sourceDefinitionId, modifierId: r.modifierId, stat, unit, scope: choose(r.scope, ['local', 'global']), operation, amount, condition: condition(r.condition) });
+    }).sort((a, b) => cmp(a.sourceId, b.sourceId) || cmp(a.modifierId, b.modifierId)));
+}
+function context(v) {
+    const r = record(v, ['resources', 'tags']), raw = record(r.resources, RESOURCE_IDS);
+    const tags = list(r.tags, 128).map(tag).sort(cmp);
+    if (new Set(tags).size !== tags.length)
+        throw new TypeError('Duplicate context tag');
+    const resources = Object.freeze(Object.fromEntries(RESOURCE_IDS.map(id => { const p = record(raw[id], ['current', 'maximum']), maximum = int(p.maximum, id === 'health' ? 1 : 0, STAT_MAX); return [id, Object.freeze({ maximum, current: int(p.current, 0, maximum) })]; })));
+    return Object.freeze({ resources, tags: Object.freeze(tags) });
+}
+function matches(c, ctx) {
+    if (c === null)
+        return true;
+    if (c.kind === 'tag')
+        return ctx.tags.includes(c.tag) === c.present;
+    const p = ctx.resources[c.resource];
+    if (!p.maximum)
+        return false;
+    const a = BigInt(p.current) * scale, b = BigInt(p.maximum) * BigInt(c.thresholdBps);
+    return c.comparison === 'lt' ? a < b : c.comparison === 'lte' ? a <= b : c.comparison === 'eq' ? a === b : c.comparison === 'gte' ? a >= b : a > b;
+}
+function capFor(id, v) {
+    if (v === null)
+        return null;
+    const c = record(v, ['min', 'max']), m = BASE_STATS[id];
+    const min = int(c.min, m.min, m.max), max = int(c.max, min, m.max);
+    return Object.freeze({ min, max });
+}
+function evaluate(id, base, all, ctx, localId, cap) {
+    const selected = all.filter(r => r.stat === id).map(row => Object.freeze({ row, reason: (localId === null ? row.scope !== 'global' : row.scope !== 'local' || row.sourceId !== localId) ? 'scope' : !matches(row.condition, ctx) ? 'condition' : 'applied' }));
+    const active = selected.filter(x => x.reason === 'applied').map(x => x.row);
+    let flatSum = 0n, net = 0n, numerator = 1n, denominator = 1n;
+    for (const r of active) {
+        const n = BigInt(r.amount);
+        switch (r.operation) {
+            case 'flat':
+                flatSum += n;
+                break;
+            case 'increased':
+                net += n;
+                break;
+            case 'reduced':
+                net -= n;
+                break;
+            case 'more':
+                numerator *= scale + n;
+                denominator *= scale;
+                break;
+            case 'less':
+                numerator *= scale - n;
+                denominator *= scale;
+                break;
+            case 'override': break;
+        }
+    }
+    const m = BASE_STATS[id];
+    function checked(n, stage) { if (n < BigInt(m.min) || n > BigInt(m.max))
+        throw new RangeError(stage + ' statistic outside bounds: ' + id); return n; }
+    const flat = checked(BigInt(base) + flatSum, 'Flat');
+    if (scale + net < 0n)
+        throw new RangeError('Negative additive factor');
+    const additive = checked(flat * (scale + net) / scale, 'Additive');
+    const multiplied = checked(additive * numerator / denominator, 'Multiplicative');
+    const beforeCap = Number(multiplied), capped = cap === null ? beforeCap : Math.max(cap.min, Math.min(cap.max, beforeCap));
+    const overrides = active.filter(r => r.operation === 'override');
+    const exact = overrides[0]?.amount ?? null;
+    // Exact values never silently compete by row ordering or get adjusted by a soft cap.
+    if (exact !== null && overrides.some(r => r.amount !== exact))
+        throw new RangeError('Conflicting exact overrides: ' + id);
+    if (exact !== null && cap !== null && (exact < cap.min || exact > cap.max))
+        throw new RangeError('Exact override conflicts with cap: ' + id);
+    const override = exact === null ? null : Object.freeze({ value: exact, sources: Object.freeze(overrides) });
+    const trace = selected.map(x => override !== null && x.reason === 'applied' && x.row.operation !== 'override' ? Object.freeze({ row: x.row, reason: 'overridden' }) : x);
+    return Object.freeze({ stat: id, unit: m.unit, localId, base, flat: Number(flat), additive: Number(additive), multiplied: beforeCap, capped, override, final: exact ?? capped, cap, flatSum: flatSum.toString(), additiveBasisPoints: net.toString(), multiplicativeNumerator: numerator.toString(), multiplicativeDenominator: denominator.toString(), rows: Object.freeze(trace) });
+}
+/** A local inspection uses only the selected item's own local rows; global rows are separate. */
+function inspectModifierStat(idInput, base, modifierRows, activation, localId = null, cap = null) {
+    const id = statId(idInput);
+    return evaluate(id, readStat(id, { unit: BASE_STATS[id].unit, value: base }).value, rows(modifierRows), context(activation), localId === null ? null : instance(localId), capFor(id, cap));
+}
+function calculateGlobalModifiers(intrinsic, modifierRows, activation, caps = []) {
+    const base = readIntrinsicStats(intrinsic), all = rows(modifierRows), ctx = context(activation), byStat = new Map();
+    for (const raw of list(caps, keys.length)) {
+        const c = record(raw, ['stat', 'min', 'max']), id = statId(c.stat);
+        if (byStat.has(id))
+            throw new TypeError('Duplicate statistic cap');
+        byStat.set(id, capFor(id, { min: c.min, max: c.max }));
+    }
+    const inspection = Object.freeze(keys.map(id => evaluate(id, base[id], all, ctx, null, byStat.get(id) ?? null)));
+    const stats = Object.freeze(Object.fromEntries(inspection.map(i => [i.stat, i.final])));
+    return Object.freeze({ stats, inspection });
+}
+const noAttributes = Object.freeze({ might: 0, finesse: 0, constitution: 0, intellect: 0, spirit: 0, presence: 0 });
+/** Conditions use the prior snapshot, not newly calculated maxima. No automatic re-evaluation loop. */
+function recalculateModifiedSnapshot(previous, intrinsic, modifierRows, tags, caps = []) {
+    const old = record(previous, ['stats', 'resources']);
+    // Validate prior snapshot consistency via the existing preservation contract before reading conditions.
+    const prior = recalculateStatSnapshot(previous, old.stats, noAttributes, []);
+    const result = calculateGlobalModifiers(intrinsic, modifierRows, { resources: prior.resources, tags }, caps);
+    const snapshot = recalculateStatSnapshot(prior, result.stats, noAttributes, []);
+    return Object.freeze({ snapshot, inspection: result.inspection });
+}
+
+return Object.freeze({inspectModifierStat,calculateGlobalModifiers,recalculateModifiedSnapshot});
+})();
+modules["packages/combat/src/action-rate.js"]=(()=>{
+/** The ordinary global round is fixed. Local time and scheduling are separate contracts. */
+const GLOBAL_ROUND_SECONDS = 6;
+const MAX_CONVERTED_ACTIONS = 1_000_000_000;
+const COMPONENT_MAX = 10n ** 18n;
+function component(value) {
+    if (typeof value !== 'string' || !/^(?:0|[1-9][0-9]{0,18})$/.test(value))
+        throw new TypeError('Invalid exact rate component');
+    const n = BigInt(value);
+    if (n.toString() !== value || n > COMPONENT_MAX)
+        throw new RangeError('Exact rate component outside bounds');
+    return n;
+}
+function rate(input) {
+    if (input === null || typeof input !== 'object' || ![Object.prototype, null].includes(Object.getPrototypeOf(input)) || Reflect.ownKeys(input).length !== 3)
+        throw new TypeError('Invalid exact rate record');
+    function field(key) {
+        const desc = Object.getOwnPropertyDescriptor(input, key);
+        if (!desc || !desc.enumerable || !('value' in desc))
+            throw new TypeError('Invalid exact rate field: ' + key);
+        return desc.value;
+    }
+    if (field('unit') !== 'per-second')
+        throw new TypeError('Action rate requires per-second units');
+    const n = component(field('numerator')), d = component(field('denominator'));
+    if (d === 0n)
+        throw new RangeError('Zero rate denominator');
+    return { n, d };
+}
+function normalized(n, d, unit) {
+    let a = n, b = d;
+    while (b !== 0n) {
+        const remainder = a % b;
+        a = b;
+        b = remainder;
+    }
+    return Object.freeze({ numerator: (n / a).toString(), denominator: (d / a).toString(), unit });
+}
+/** Conversion alone grants no action and cannot advance a clock or create a pool. */
+function convertActionRate(input) {
+    return convertActionRateAtScale(input, 10000);
+}
+/** Scale only action time; round once after multiplication. Global round remains six seconds. */
+function convertActionRateAtScale(input, scaleBps) {
+    if (!Number.isSafeInteger(scaleBps) || scaleBps < 0 || scaleBps > 40000)
+        throw new RangeError('Invalid local action scale');
+    const { n, d } = rate(input);
+    const count = n * BigInt(GLOBAL_ROUND_SECONDS) * BigInt(scaleBps), denominator = d * 10000n;
+    const allowance = (2n * count + denominator) / (2n * denominator);
+    if (allowance > BigInt(MAX_CONVERTED_ACTIONS))
+        throw new RangeError('Converted action count outside bounds');
+    return Object.freeze({ rate: normalized(n, d, 'per-second'), roundSeconds: GLOBAL_ROUND_SECONDS, unroundedCount: normalized(count, denominator, 'count'), allowance: Number(allowance) });
+}
+
+return Object.freeze({GLOBAL_ROUND_SECONDS,MAX_CONVERTED_ACTIONS,convertActionRate,convertActionRateAtScale});
+})();
+modules["packages/combat/src/round-scheduler.js"]=(()=>{
+const {convertActionRate, GLOBAL_ROUND_SECONDS}=modules["packages/combat/src/action-rate.js"];
+const MAX_ROUND_ACTORS = 128;
+const MAX_ROUND = Math.floor(Number.MAX_SAFE_INTEGER / GLOBAL_ROUND_SECONDS) + 1;
+function record(input, keys) {
+    if (input === null || typeof input !== 'object' || ![null, Object.prototype].includes(Object.getPrototypeOf(input)) || Reflect.ownKeys(input).length !== keys.length)
+        throw new TypeError('Invalid scheduler record');
+    const out = Object.create(null);
+    for (const key of keys) {
+        const d = Object.getOwnPropertyDescriptor(input, key);
+        if (!d || !d.enumerable || !('value' in d))
+            throw new TypeError('Invalid scheduler field: ' + key);
+        out[key] = d.value;
+    }
+    return out;
+}
+function actorId(value) {
+    if (typeof value !== 'string' || value.length !== 52 || !/^i1-[0-9a-f]{32}-[0-9a-f]{16}$/.test(value) || value.endsWith('-0000000000000000'))
+        throw new TypeError('Invalid actor instance ID');
+    return value;
+}
+function readActors(input) {
+    if (!Array.isArray(input) || input.length < 1 || input.length > MAX_ROUND_ACTORS || Reflect.ownKeys(input).length !== input.length + 1)
+        throw new RangeError('Invalid round roster');
+    const seen = new Set();
+    const actors = [];
+    for (let i = 0; i < input.length; i++) {
+        const d = Object.getOwnPropertyDescriptor(input, String(i));
+        if (!d || !d.enumerable || !('value' in d))
+            throw new TypeError('Invalid roster entry');
+        const r = record(d.value, ['actorId', 'rate']);
+        const id = actorId(r.actorId);
+        if (seen.has(id))
+            throw new TypeError('Duplicate actor');
+        seen.add(id);
+        actors.push(Object.freeze({ actorId: id, allowance: convertActionRate(r.rate).allowance }));
+    }
+    return Object.freeze(actors.sort((a, b) => a.actorId < b.actorId ? -1 : a.actorId > b.actorId ? 1 : 0));
+}
+/** Fixed eligible roster and exact input rates; later objectives own spending, roster changes and local time. */
+function createRoundScheduler(input) {
+    const actors = readActors(input);
+    const actorOrder = Object.freeze(actors.map(a => a.actorId));
+    function snapshot(revision, round, turnIndex) {
+        const actor = actors[turnIndex];
+        return Object.freeze({ revision, round, elapsedSeconds: (round - 1) * GLOBAL_ROUND_SECONDS, actorOrder, turnIndex,
+            grant: Object.freeze({ round, actorId: actor.actorId, allowance: actor.allowance }) });
+    }
+    let current = snapshot(0, 1, 0);
+    function reject(error) { return Object.freeze({ ok: false, error, snapshot: current }); }
+    function dispatch(input) {
+        let id, revision;
+        try {
+            const r = record(input, ['type', 'actorId', 'expectedRevision']);
+            if (r.type !== 'finish-turn' || typeof r.expectedRevision !== 'number' || !Number.isSafeInteger(r.expectedRevision) || r.expectedRevision < 0)
+                return reject('malformed');
+            id = actorId(r.actorId);
+            revision = r.expectedRevision;
+        }
+        catch {
+            return reject('malformed');
+        }
+        if (revision !== current.revision)
+            return reject('stale-revision');
+        if (id !== current.grant.actorId)
+            return reject('wrong-actor');
+        const wraps = current.turnIndex === actors.length - 1;
+        if (current.revision === Number.MAX_SAFE_INTEGER || (wraps && current.round === MAX_ROUND))
+            return reject('clock-exhausted');
+        current = snapshot(current.revision + 1, current.round + (wraps ? 1 : 0), wraps ? 0 : current.turnIndex + 1);
+        return Object.freeze({ ok: true, snapshot: current });
+    }
+    return Object.freeze({ snapshot: () => current, dispatch });
+}
+
+return Object.freeze({MAX_ROUND_ACTORS,createRoundScheduler});
+})();
+modules["packages/combat/src/round-timing.js"]=(()=>{
+const {GLOBAL_ROUND_SECONDS}=modules["packages/combat/src/action-rate.js"];
+const {BASIS_POINTS, readStat}=modules["packages/contracts/src/statistics.js"];
+const MAX_TIMER_ROUNDS = 1_000_000_000;
+const MAX_ROUND = Math.floor(Number.MAX_SAFE_INTEGER / GLOBAL_ROUND_SECONDS) + 1;
+const MAX_COMPONENT = 10n ** 18n;
+function fields(input, keys) {
+    if (input === null || typeof input !== 'object' || ![null, Object.prototype].includes(Object.getPrototypeOf(input)) || Reflect.ownKeys(input).length !== keys.length)
+        throw new TypeError('Invalid timing record');
+    const out = Object.create(null);
+    for (const key of keys) {
+        const d = Object.getOwnPropertyDescriptor(input, key);
+        if (!d || !d.enumerable || !('value' in d))
+            throw new TypeError('Invalid timing field: ' + key);
+        out[key] = d.value;
+    }
+    return out;
+}
+function component(value) {
+    if (typeof value !== 'string' || !/^(?:0|[1-9][0-9]{0,18})$/.test(value))
+        throw new TypeError('Invalid timing component');
+    const n = BigInt(value);
+    if (n.toString() !== value || n > MAX_COMPONENT)
+        throw new RangeError('Timing component outside bounds');
+    return n;
+}
+function exact(n, d, unit) {
+    let a = n, b = d;
+    while (b !== 0n) {
+        const t = a % b;
+        a = b;
+        b = t;
+    }
+    return Object.freeze({ numerator: (n / a).toString(), denominator: (d / a).toString(), unit });
+}
+function convert(input, recoveryBps) {
+    const r = fields(input, ['numerator', 'denominator', 'unit']);
+    if (r.unit !== 'seconds')
+        throw new TypeError('Timing requires seconds');
+    const n = component(r.numerator), d = component(r.denominator);
+    if (!d)
+        throw new RangeError('Zero timing denominator');
+    const scale = BigInt(BASIS_POINTS);
+    const adjustedN = n * scale, adjustedD = d * (scale + BigInt(recoveryBps));
+    const countD = adjustedD * BigInt(GLOBAL_ROUND_SECONDS);
+    const rounds = (2n * adjustedN + countD) / (2n * countD);
+    if (rounds > BigInt(MAX_TIMER_ROUNDS))
+        throw new RangeError('Timer outside round bounds');
+    return Object.freeze({ base: exact(n, d, 'seconds'), recoveryBps, effective: exact(adjustedN, adjustedD, 'seconds'), unroundedRounds: exact(adjustedN, countD, 'count'), rounds: Number(rounds) });
+}
+/** Positive durations below half a round expire immediately; no hidden minimum. */
+function convertDuration(input) { return convert(input, 0); }
+/** Native recovery modifier: effective seconds = base / (1 + recoveryBps/10000). */
+function convertCooldown(input, recoveryBps) {
+    return convert(input, readStat('stat:cooldown-recovery-rate', { unit: 'modifier-bps', value: recoveryBps }).value);
+}
+function integer(value, min, max) {
+    if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < min || value > max)
+        throw new RangeError('Invalid timer integer');
+    return value === 0 ? 0 : value;
+}
+/** Read the authoritative scheduler round; never decrement from a per-actor turn. */
+function startRoundTimer(rounds, currentRound) {
+    const startRound = integer(currentRound, 1, MAX_ROUND), count = integer(rounds, 0, MAX_TIMER_ROUNDS);
+    if (count > MAX_ROUND - startRound)
+        throw new RangeError('Timer expiry exceeds clock bounds');
+    return Object.freeze({ startRound, rounds: count });
+}
+/** Idempotent absolute-round lookup. Zero is expired/ready, not a free action grant. */
+function remainingRounds(timer, currentRound) {
+    const r = fields(timer, ['startRound', 'rounds']);
+    const t = startRoundTimer(r.rounds, r.startRound);
+    return Math.max(0, t.rounds - (integer(currentRound, t.startRound, MAX_ROUND) - t.startRound));
+}
+
+return Object.freeze({MAX_TIMER_ROUNDS,convertDuration,convertCooldown,startRoundTimer,remainingRounds});
+})();
+modules["packages/combat/src/time-domains.js"]=(()=>{
+const {GLOBAL_ROUND_SECONDS}=modules["packages/combat/src/action-rate.js"];
+const {MAX_ROUND_ACTORS}=modules["packages/combat/src/round-scheduler.js"];
+const {MAX_TIMER_ROUNDS}=modules["packages/combat/src/round-timing.js"];
+/** Integer basis points keep every elapsed-time operation exact and JSON-safe. */
+const TIME_SCALE_ONE = 10000;
+const MAX_TIME_SCALE_BPS = 40000; // provisional implementation ceiling, not balance tuning
+const MAX_TIME_WINDOWS = 1024;
+const TIME_DOMAINS = Object.freeze(['action', 'cooldown', 'recovery', 'periodic', 'duration', 'recharge', 'delayed']);
+const MAX_ROUND = Math.floor(Number.MAX_SAFE_INTEGER / GLOBAL_ROUND_SECONDS) + 1;
+const STEP = BigInt(GLOBAL_ROUND_SECONDS), BASE = BigInt(TIME_SCALE_ONE);
+const issued = new WeakSet();
+function record(input, keys) {
+    if (!input || typeof input !== 'object' || ![null, Object.prototype].includes(Object.getPrototypeOf(input)) || Reflect.ownKeys(input).length !== keys.length)
+        throw TypeError('Invalid time record');
+    const out = Object.create(null);
+    for (const key of keys) {
+        const d = Object.getOwnPropertyDescriptor(input, key);
+        if (!d || !d.enumerable || !('value' in d))
+            throw TypeError('Invalid time field: ' + key);
+        out[key] = d.value;
+    }
+    return out;
+}
+function list(input, max) {
+    if (!Array.isArray(input) || Object.getPrototypeOf(input) !== Array.prototype || input.length > max || Reflect.ownKeys(input).length !== input.length + 1)
+        throw TypeError('Invalid time list');
+    return Array.from({ length: input.length }, (_, i) => {
+        const d = Object.getOwnPropertyDescriptor(input, String(i));
+        if (!d || !d.enumerable || !('value' in d))
+            throw TypeError('Invalid time list entry');
+        return d.value;
+    });
+}
+function integer(v, min, max) {
+    if (typeof v !== 'number' || !Number.isSafeInteger(v) || v < min || v > max)
+        throw RangeError('Time integer outside bounds');
+    return v === 0 ? 0 : v;
+}
+function actor(v) {
+    if (typeof v !== 'string' || !/^i1-[0-9a-f]{32}-[0-9a-f]{16}$/.test(v) || v.endsWith('-0000000000000000'))
+        throw TypeError('Invalid time actor');
+    return v;
+}
+function domain(v) {
+    if (typeof v !== 'string' || !TIME_DOMAINS.includes(v))
+        throw TypeError('Invalid time domain');
+    return v;
+}
+function seconds(ticks) {
+    let a = ticks, b = BASE;
+    while (b) {
+        const r = a % b;
+        a = b;
+        b = r;
+    }
+    return Object.freeze({ numerator: (ticks / a).toString(), denominator: (BASE / a).toString(), unit: 'seconds' });
+}
+/** Pure, immutable, encounter-scoped plan. Round windows are [startRound,endRound).
+ * Only explicitly selected domains change; no implicit stacking of overlapping windows.
+ * Future dynamic source application and extra-turn scheduling are separate integration gates.
+ */
+function compileLocalTime(actorIds, authoredWindows = []) {
+    const roster = list(actorIds, MAX_ROUND_ACTORS).map(actor);
+    if (!roster.length || new Set(roster).size !== roster.length)
+        throw TypeError('Empty or duplicate time roster');
+    const known = new Set(roster);
+    function checkedActor(v) { const id = actor(v); if (!known.has(id))
+        throw TypeError('Unknown time actor'); return id; }
+    const windows = list(authoredWindows, MAX_TIME_WINDOWS).map(input => {
+        const r = record(input, ['actorId', 'domain', 'startRound', 'endRound', 'scaleBps']);
+        const startRound = integer(r.startRound, 1, MAX_ROUND), endRound = integer(r.endRound, startRound + 1, Math.min(MAX_ROUND, startRound + MAX_TIMER_ROUNDS));
+        return Object.freeze({ actorId: checkedActor(r.actorId), domain: domain(r.domain), startRound, endRound, scaleBps: integer(r.scaleBps, 0, MAX_TIME_SCALE_BPS) });
+    });
+    windows.sort((a, b) => a.actorId < b.actorId ? -1 : a.actorId > b.actorId ? 1 : a.domain < b.domain ? -1 : a.domain > b.domain ? 1 : a.startRound - b.startRound);
+    for (let i = 1; i < windows.length; i++) {
+        const a = windows[i - 1], b = windows[i];
+        if (a.actorId === b.actorId && a.domain === b.domain && a.endRound > b.startRound)
+            throw TypeError('Overlapping time windows');
+    }
+    function scaleAt(id, d, round) {
+        checkedActor(id);
+        domain(d);
+        integer(round, 1, MAX_ROUND);
+        return windows.find(w => w.actorId === id && w.domain === d && w.startRound <= round && round < w.endRound)?.scaleBps ?? TIME_SCALE_ONE;
+    }
+    function maxActionScale(id) {
+        checkedActor(id);
+        return Math.max(TIME_SCALE_ONE, ...windows.filter(w => w.actorId === id && w.domain === 'action').map(w => w.scaleBps));
+    }
+    function elapsedTicks(id, d, start, end) {
+        checkedActor(id);
+        domain(d);
+        integer(start, 1, MAX_ROUND);
+        integer(end, start, MAX_ROUND);
+        let ticks = BigInt(end - start) * STEP * BASE;
+        for (const w of windows)
+            if (w.actorId === id && w.domain === d) {
+                const overlap = Math.max(0, Math.min(end, w.endRound) - Math.max(start, w.startRound));
+                ticks += BigInt(overlap) * STEP * BigInt(w.scaleBps - TIME_SCALE_ONE);
+            }
+        return ticks;
+    }
+    function readTimer(input) {
+        const r = record(input, ['sourceActor', 'targetActor', 'domain', 'clock', 'startRound', 'rounds', 'maxGlobalRounds']);
+        const startRound = integer(r.startRound, 1, MAX_ROUND), rounds = integer(r.rounds, 0, MAX_TIMER_ROUNDS);
+        if (r.clock !== 'global' && r.clock !== 'source' && r.clock !== 'target')
+            throw TypeError('Invalid clock source');
+        const maxGlobalRounds = integer(r.maxGlobalRounds, 0, Math.min(MAX_TIMER_ROUNDS, MAX_ROUND - startRound));
+        if ((rounds > 0 && maxGlobalRounds === 0) || (r.clock === 'global' && maxGlobalRounds !== rounds))
+            throw RangeError('Invalid global timer limit');
+        return Object.freeze({ sourceActor: checkedActor(r.sourceActor), targetActor: checkedActor(r.targetActor), domain: domain(r.domain), clock: r.clock, startRound, rounds, maxGlobalRounds });
+    }
+    /** Use the existing duration/cooldown converted round count. Local clocks must have a finite global cap. */
+    function timerProgress(input, currentRound) {
+        const t = readTimer(input), now = integer(currentRound, t.startRound, MAX_ROUND), deadline = t.startRound + t.maxGlobalRounds;
+        const end = Math.min(now, deadline), duration = BigInt(t.rounds) * STEP * BASE;
+        const raw = t.clock === 'global' ? BigInt(end - t.startRound) * STEP * BASE : elapsedTicks(t.clock === 'source' ? t.sourceActor : t.targetActor, t.domain, t.startRound, end);
+        const consumed = raw < duration ? raw : duration;
+        const expired = consumed === duration || now >= deadline;
+        return Object.freeze({ elapsed: seconds(consumed), remaining: seconds(expired ? 0n : duration - consumed), expired });
+    }
+    /** Cumulative exact periodic boundaries; callers take differences and enforce event budgets. */
+    function periodicCount(input, currentRound, interval) {
+        const r = record(interval, ['numerator', 'denominator', 'unit']);
+        const comp = (v) => { if (typeof v !== 'string' || !/^[1-9][0-9]{0,18}$/.test(v) || BigInt(v) > 10n ** 18n)
+            throw RangeError('Invalid positive interval'); return BigInt(v); };
+        if (r.unit !== 'seconds')
+            throw TypeError('Interval requires seconds');
+        const n = comp(r.numerator), d = comp(r.denominator), q = timerProgress(input, currentRound).elapsed;
+        const count = BigInt(q.numerator) * d / (BigInt(q.denominator) * n);
+        if (count > BigInt(MAX_TIMER_ROUNDS))
+            throw RangeError('Periodic count exceeds bound');
+        return Number(count);
+    }
+    const plan = Object.freeze({ actors: Object.freeze([...roster].sort()), windows: Object.freeze(windows), scaleAt, maxActionScale,
+        elapsed: (id, d, start, end) => seconds(elapsedTicks(id, d, start, end)), readTimer, timerProgress, periodicCount });
+    issued.add(plan);
+    return plan;
+}
+function isLocalTimePlan(value) { return !!value && typeof value === 'object' && issued.has(value); }
+
+return Object.freeze({TIME_SCALE_ONE,MAX_TIME_SCALE_BPS,MAX_TIME_WINDOWS,TIME_DOMAINS,compileLocalTime,isLocalTimePlan});
+})();
+modules["packages/combat/src/action-budget.js"]=(()=>{
+const {convertActionRate, convertActionRateAtScale}=modules["packages/combat/src/action-rate.js"];
+const {createRoundScheduler, MAX_ROUND_ACTORS}=modules["packages/combat/src/round-scheduler.js"];
+const {isLocalTimePlan}=modules["packages/combat/src/time-domains.js"];
+/** Provisional execution safety ceiling, not a balance target. */
+const MAX_ORDINARY_ACTIONS = 256;
+function record(value, keys) {
+    if (value === null || typeof value !== 'object' || ![null, Object.prototype].includes(Object.getPrototypeOf(value)) || Reflect.ownKeys(value).length !== keys.length)
+        throw new TypeError('Invalid budget record');
+    const out = Object.create(null);
+    for (const key of keys) {
+        const d = Object.getOwnPropertyDescriptor(value, key);
+        if (!d || !d.enumerable || !('value' in d))
+            throw new TypeError('Invalid budget field: ' + key);
+        out[key] = d.value;
+    }
+    return out;
+}
+/** Fixed eligible roster; one private scheduler and one spend authority. No skill execution. */
+function createActionBudget(input, time) {
+    if (time !== undefined && !isLocalTimePlan(time))
+        throw TypeError('Invalid local time plan');
+    if (!Array.isArray(input) || input.length < 1 || input.length > MAX_ROUND_ACTORS || Reflect.ownKeys(input).length !== input.length + 1)
+        throw new RangeError('Invalid budget roster');
+    const rates = new Map();
+    const roster = [];
+    for (let i = 0; i < input.length; i++) {
+        const d = Object.getOwnPropertyDescriptor(input, String(i));
+        if (!d || !d.enumerable || !('value' in d))
+            throw new TypeError('Invalid roster entry');
+        const r = record(d.value, ['actorId', 'attackRate', 'castRate']);
+        if (typeof r.actorId !== 'string' || rates.has(r.actorId))
+            throw new TypeError('Invalid or duplicate actor');
+        const attack = convertActionRate(r.attackRate), cast = convertActionRate(r.castRate);
+        const a = attack.allowance, c = cast.allowance;
+        const maximumScale = time?.maxActionScale(r.actorId) ?? 10000;
+        if (Math.max(convertActionRateAtScale(attack.rate, maximumScale).allowance, convertActionRateAtScale(cast.rate, maximumScale).allowance) > MAX_ORDINARY_ACTIONS)
+            throw new RangeError('Ordinary action safety ceiling exceeded');
+        rates.set(r.actorId, { attack: attack.rate, cast: cast.rate });
+        roster.push({ actorId: r.actorId, rate: a >= c ? attack.rate : cast.rate });
+    }
+    if (time && time.actors.length !== rates.size)
+        throw TypeError('Time plan roster differs from action roster');
+    function poolAt(id, round) {
+        const r = rates.get(id);
+        const scale = time?.scaleAt(id, 'action', round) ?? 10000;
+        const a = convertActionRateAtScale(r.attack, scale).allowance, c = convertActionRateAtScale(r.cast, scale).allowance;
+        // Each converted attack or cast spends a fraction of one shared ordinary allowance.
+        const capacity = Math.max(1, a) * Math.max(1, c);
+        const pool = Object.freeze({ capacity, attackCost: a ? capacity / a : null, castCost: c ? capacity / c : null });
+        return { pool, maximumActions: Math.max(a, c) };
+    }
+    const scheduler = createRoundScheduler(roster);
+    function snapshot(revision, attack, cast, remaining) {
+        const s = scheduler.snapshot(), { pool, maximumActions } = poolAt(s.grant.actorId, s.round);
+        return Object.freeze({ revision, round: s.round, elapsedSeconds: s.elapsedSeconds, actorOrder: s.actorOrder, turnIndex: s.turnIndex,
+            actorId: s.grant.actorId, maximumActions, pool: Object.freeze({ ...pool, remaining: remaining ?? pool.capacity }),
+            spent: Object.freeze({ attack, cast }) });
+    }
+    let current = snapshot(0, 0, 0);
+    function reject(error) { return Object.freeze({ ok: false, error, snapshot: current }); }
+    function dispatch(input) {
+        let type, id, rev;
+        try {
+            const r = record(input, ['type', 'actorId', 'expectedRevision']);
+            if ((r.type !== 'attack' && r.type !== 'cast' && r.type !== 'finish-turn') || typeof r.actorId !== 'string' || typeof r.expectedRevision !== 'number' || !Number.isSafeInteger(r.expectedRevision) || r.expectedRevision < 0)
+                return reject('malformed');
+            type = r.type;
+            id = r.actorId;
+            rev = r.expectedRevision;
+        }
+        catch {
+            return reject('malformed');
+        }
+        if (rev !== current.revision)
+            return reject('stale-revision');
+        if (id !== current.actorId)
+            return reject('wrong-actor');
+        if (rev === Number.MAX_SAFE_INTEGER)
+            return reject('clock-exhausted');
+        if (type === 'finish-turn') {
+            const result = scheduler.dispatch({ type, actorId: id, expectedRevision: scheduler.snapshot().revision });
+            if (!result.ok)
+                return reject('clock-exhausted');
+            current = snapshot(rev + 1, 0, 0);
+        }
+        else {
+            const cost = type === 'attack' ? current.pool.attackCost : current.pool.castCost;
+            if (cost === null)
+                return reject('disabled-kind');
+            if (cost > current.pool.remaining)
+                return reject('budget-exhausted');
+            current = snapshot(rev + 1, current.spent.attack + Number(type === 'attack'), current.spent.cast + Number(type === 'cast'), current.pool.remaining - cost);
+        }
+        return Object.freeze({ ok: true, snapshot: current });
+    }
+    return Object.freeze({ snapshot: () => current, dispatch });
+}
+
+return Object.freeze({MAX_ORDINARY_ACTIONS,createActionBudget});
+})();
+modules["packages/combat/src/control-matrix.js"]=(()=>{
+const {isDefinitionId}=modules["packages/content-schema/src/registry.js"];
+const CONTROL_TYPES = Object.freeze(['silence', 'hand-bind', 'root', 'disarm', 'stun', 'freeze', 'true-stun', 'time-freeze']);
+function controls(list) {
+    if (!Array.isArray(list) || list.length > CONTROL_TYPES.length || !Array.from(list).every(c => CONTROL_TYPES.includes(c)))
+        throw TypeError('Invalid control list');
+    return new Set(list);
+}
+const hard = (c) => c === 'true-stun' || c === 'time-freeze';
+/** Pure decision shared by cast commitment, interrupt checks, movement and turn eligibility. */
+function controlBlock(state, intent) {
+    if (!['attack', 'cast', 'concentration', 'move', 'extra-turn', 'trigger', 'passive'].includes(intent.kind))
+        throw TypeError('Invalid control intent');
+    if (intent.kind === 'cast' || intent.kind === 'concentration') {
+        if (!Array.isArray(intent.components) || intent.components.length < 1 || intent.components.length > 3 ||
+            !Array.from(intent.components).every(c => ['voice', 'gesture', 'mind'].includes(c)) ||
+            [intent.weapon, intent.moves, intent.stunException].some(v => typeof v !== 'boolean'))
+            throw TypeError('Invalid casting intent');
+    }
+    if (intent.kind === 'attack' && typeof intent.weapon !== 'boolean')
+        throw TypeError('Invalid attack intent');
+    const active = controls(state.active), immune = controls(state.immune);
+    if (typeof state.alive !== 'boolean' || [...immune].some(hard))
+        throw TypeError('Invalid immunity or life state');
+    if (!state.alive)
+        return 'defeated';
+    for (const c of immune)
+        active.delete(c);
+    if (intent.kind === 'trigger' || intent.kind === 'passive') {
+        const permitted = controls(intent.allowedDuring);
+        return CONTROL_TYPES.find(c => active.has(c) && !permitted.has(c)) ?? null;
+    }
+    for (const c of ['time-freeze', 'true-stun', 'freeze'])
+        if (active.has(c))
+            return c;
+    const cast = intent.kind === 'cast' || intent.kind === 'concentration' ? intent : null;
+    if (active.has('stun') && !(cast?.stunException && cast.components.includes('mind')))
+        return 'stun';
+    if (active.has('root') && (intent.kind === 'move' || cast?.moves))
+        return 'root';
+    if (active.has('disarm') && ((intent.kind === 'attack' && intent.weapon) || cast?.weapon))
+        return 'disarm';
+    if (active.has('silence') && cast?.components.includes('voice'))
+        return 'silence';
+    if (active.has('hand-bind') && cast?.components.includes('gesture'))
+        return 'hand-bind';
+    return null;
+}
+function validException(grant) {
+    return isDefinitionId(grant.source) && ['feat', 'item', 'set', 'unique'].includes(grant.source.split(':')[1]) &&
+        isDefinitionId(grant.skill) && grant.skill.split(':')[1] === 'skill';
+}
+
+return Object.freeze({CONTROL_TYPES,controlBlock,validException});
+})();
+modules["packages/combat/src/casting-methods.js"]=(()=>{
+const {controlBlock, validException}=modules["packages/combat/src/control-matrix.js"];
+const {isDefinitionId}=modules["packages/content-schema/src/registry.js"];
+const components = ['voice', 'gesture', 'mind'];
+function normalize(method) {
+    if (!Array.isArray(method.components) || !method.components.length || method.components.length > 3 ||
+        method.components.some(c => !components.includes(c)) || new Set(method.components).size !== method.components.length ||
+        (method.allowFocus !== undefined && typeof method.allowFocus !== 'boolean') ||
+        (method.allowFocus && !method.components.includes('gesture')))
+        throw TypeError('Invalid casting components');
+    const parts = Object.freeze(components.filter(c => method.components.includes(c)));
+    const allowFocus = method.allowFocus === true;
+    return Object.freeze({ id: parts.join('+') + (allowFocus ? ':focus' : ''), components: parts, allowFocus });
+}
+function options(methods) {
+    if (!Array.isArray(methods) || methods.length < 1 || methods.length > 32)
+        throw TypeError('Invalid method list');
+    const result = Array.from(methods, normalize);
+    if (new Set(result.map(m => m.id)).size !== result.length)
+        throw TypeError('Duplicate casting method');
+    return result;
+}
+/** Actor facts come from the battle authority at commitment, never from the selection command. */
+function createCastingMethods(spells, changes, budget, actor, stunExceptions = []) {
+    const exceptions = stunExceptions.map(g => {
+        if (!validException(g) || !spells.some(s => s.skill === g.skill))
+            throw TypeError('Invalid Stun exception');
+        return { source: g.source, skill: g.skill };
+    });
+    const motion = new Map();
+    const base = new Map();
+    for (const spell of spells) {
+        if (!isDefinitionId(spell.skill) || spell.skill.split(':')[1] !== 'skill' || base.has(spell.skill))
+            throw TypeError('Invalid spell identity');
+        if ([spell.moves, spell.weapon].some(v => v !== undefined && typeof v !== 'boolean'))
+            throw TypeError('Invalid spell context');
+        motion.set(spell.skill, { moves: spell.moves === true, weapon: spell.weapon === true });
+        base.set(spell.skill, options(spell.methods === undefined ? [{ components: ['voice'] }] : spell.methods));
+    }
+    const grants = changes.map(change => {
+        if (!base.has(change.skill) || !isDefinitionId(change.source) || !['feat', 'item', 'unique', 'set'].includes(change.source.split(':')[1]) ||
+            !['add', 'replace'].includes(change.mode))
+            throw TypeError('Invalid casting method grant');
+        return { ...change, methods: options(change.methods) };
+    });
+    function resolveChoices(skill, context) {
+        const native = base.get(skill), known = !!native && context.skills.includes(skill);
+        const rows = grants.map(g => Object.freeze({ source: g.source, skill: g.skill, mode: g.mode, methods: Object.freeze(g.methods.map(m => m.id)), reason: !known ? 'skill-unavailable' : g.skill !== skill ? 'skill-scope' : !context.sources.includes(g.source) ? 'source-unavailable' : 'applied' }));
+        const active = known ? grants.filter((_, i) => rows[i].reason === 'applied') : [];
+        const replaced = active.some(g => g.mode === 'replace');
+        const pool = known && !replaced ? [...native] : [];
+        for (const grant of active)
+            pool.push(...grant.methods);
+        const choices = Object.freeze([...new Map(pool.map(m => [m.id, m])).values()].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+        return Object.freeze({ skill, known, native: Object.freeze((native ?? []).map(m => m.id)), nativeReason: !known ? 'skill-unavailable' : replaced ? 'replaced' : 'retained', rows: Object.freeze(rows), choices });
+    }
+    const available = (skill, context) => resolveChoices(skill, context).choices;
+    function check(actorId, skill, methodId, kind) {
+        const context = actor(actorId);
+        const method = available(skill, context).find(m => m.id === methodId);
+        if (!method)
+            return { ok: false, error: 'method-unavailable' };
+        if (context.hands.length !== 2 || ![...context.hands].every(h => ['free', 'occupied', 'focus'].includes(h)))
+            throw TypeError('Invalid hand context');
+        if (method.components.includes('gesture') && !context.hands.some(h => h === 'free' || (method.allowFocus && h === 'focus'))) {
+            return { ok: false, error: 'hand-unavailable' };
+        }
+        const state = context.controls;
+        if (state) {
+            const blocked = controlBlock(state, { kind, components: method.components, ...motion.get(skill),
+                stunException: exceptions.some(g => g.skill === skill && context.sources.includes(g.source)) });
+            if (blocked)
+                return { ok: false, error: blocked };
+        }
+        if (kind === 'cast' && !context.ready(skill))
+            return { ok: false, error: 'skill-not-ready' };
+        return { ok: true, method };
+    }
+    const inspect = (id, skill, method) => check(id, skill, method, 'cast');
+    const concentration = (id, skill, method) => check(id, skill, method, 'concentration');
+    function cast(actorId, skill, methodId, expectedRevision) {
+        const current = budget.snapshot();
+        if (expectedRevision !== current.revision)
+            return { ok: false, error: 'stale-revision' };
+        if (current.actorId !== actorId)
+            return { ok: false, error: 'wrong-actor' };
+        const legal = inspect(actorId, skill, methodId);
+        if (!legal.ok)
+            return legal;
+        return budget.dispatch({ type: 'cast', actorId, expectedRevision });
+    }
+    return Object.freeze({ choices: (id, skill) => available(skill, actor(id)), inspectChoices: (id, skill) => resolveChoices(skill, actor(id)), inspect, concentration, cast });
+}
+
+return Object.freeze({createCastingMethods});
+})();
+modules["packages/engine/src/effect-inspection.js"]=(()=>{
+const {recalculateModifiedSnapshot}=modules["packages/combat/src/stat-modifiers.js"];
+const {RESOURCE_IDS}=modules["packages/combat/src/intrinsic-statistics.js"];
+const {createEffectRegistry}=modules["packages/effect-system/src/effect-registry.js"];
+/** Inspect the authoritative modifier pipeline and actual snapshot transition, never refill or mutate the input. */
+function inspectStatTransition(previous, intrinsic, rows, tags, caps = []) {
+    const result = recalculateModifiedSnapshot(previous, intrinsic, rows, tags, caps);
+    const resources = RESOURCE_IDS.map(id => {
+        const before = previous.resources[id], after = result.snapshot.resources[id];
+        return Object.freeze({ resource: id, before: Object.freeze({ ...before }), after, currentDelta: after.current - before.current, maximumDelta: after.maximum - before.maximum });
+    });
+    return Object.freeze({ ...result, resources: Object.freeze(resources) });
+}
+/** Inspect an actual caller-supplied event plan, not inferred or recursively generated events. */
+function inspectEventPlan(registry, events, limits) {
+    return createEffectRegistry(registry).inspectDispatch(events, limits);
+}
+
+return Object.freeze({inspectStatTransition,inspectEventPlan});
+})();
+modules["packages/combat/src/damage-routing.js"]=(()=>{
+const {STAT_MAX}=modules["packages/contracts/src/statistics.js"];
+/** D048A identities. V1 rule documents keep their existing reader; migration is explicit. */
+const DAMAGE_LEAVES = Object.freeze(['physical', 'heat', 'cold', 'electric', 'fluid', 'mineral', 'corrosive', 'light', 'dark', 'force', 'divine', 'soul']);
+const legacy = Object.freeze({ physical: 'physical', fire: 'heat', cold: 'cold', electric: 'electric', water: 'fluid', earth: 'mineral', acid: 'corrosive', light: 'light', dark: 'dark', force: 'force', holy: 'divine', soul: 'soul' });
+function readDamageLeaf(version, value) {
+    if (version === 1 && typeof value === 'string' && Object.hasOwn(legacy, value))
+        return legacy[value];
+    if (version === 2 && typeof value === 'string' && DAMAGE_LEAVES.includes(value))
+        return value;
+    throw new TypeError('Unknown damage version or leaf');
+}
+const elemental = Object.freeze(['heat', 'cold', 'electric']), material = Object.freeze(['fluid', 'mineral', 'corrosive']), arcane = Object.freeze(['light', 'dark', 'force']), spiritual = Object.freeze(['divine', 'soul']);
+const DAMAGE_SCOPES = Object.freeze({ elemental, material, arcane, spiritual, primordial: Object.freeze([...elemental, ...material, ...arcane]), 'all-resistance': Object.freeze([...elemental, ...material, ...arcane, ...spiritual]), 'all-damage': DAMAGE_LEAVES });
+/** Membership only; does not authorize a resistance or Spiritual grant. */
+function damageScopeLeaves(scope) {
+    if (typeof scope === 'string' && Object.hasOwn(DAMAGE_SCOPES, scope))
+        return DAMAGE_SCOPES[scope];
+    return Object.freeze([readDamageLeaf(2, scope)]);
+}
+const point = (v) => { if (typeof v !== 'number' || !Number.isSafeInteger(v) || v < 0 || v > STAT_MAX)
+    throw new RangeError('Invalid damage points'); return v === 0 ? 0 : v; };
+function record(v, keys) {
+    if (v === null || typeof v !== 'object' || ![null, Object.prototype].includes(Object.getPrototypeOf(v)) || Reflect.ownKeys(v).length !== keys.length)
+        throw new TypeError('Invalid damage component');
+    return Object.fromEntries(keys.map(k => { const d = Object.getOwnPropertyDescriptor(v, k); if (!d || !d.enumerable || !('value' in d))
+        throw new TypeError('Invalid damage component field'); return [k, d.value]; }));
+}
+/** Trusted, already-mitigated single-hit components, in explicit caller resolution order.
+ * No hit checks, conversion, resistance, immunity, recovery, or extra events are inferred.
+ * Spiritual bypasses Aegis. Other components drain available Aegis before Health. */
+function routeMitigatedDamage(healthInput, aegisInput, components) {
+    const initialHealth = point(healthInput), initialAegis = point(aegisInput);
+    if (!Array.isArray(components) || components.length < 1 || components.length > 128 || Reflect.ownKeys(components).length !== components.length + 1)
+        throw new TypeError('Invalid damage component list');
+    let health = initialHealth, aegis = initialAegis, total = 0, healthDamage = 0, overkill = 0;
+    const ids = new Set();
+    const rows = Array.from({ length: components.length }, (_, i) => {
+        const d = Object.getOwnPropertyDescriptor(components, String(i));
+        if (!d || !d.enumerable || !('value' in d))
+            throw new TypeError('Invalid damage component index');
+        const r = record(d.value, ['id', 'type', 'mitigatedPoints']);
+        if (typeof r.id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,95}$/.test(r.id) || ids.has(r.id))
+            throw new TypeError('Invalid or duplicate damage component ID');
+        ids.add(r.id);
+        const type = readDamageLeaf(2, r.type), points = point(r.mitigatedPoints);
+        total += points;
+        if (total > STAT_MAX)
+            throw new RangeError('Damage event total exceeds bound');
+        const bypass = type === 'divine' || type === 'soul', beforeHealth = health, beforeAegis = aegis;
+        const aegisLoss = bypass ? 0 : Math.min(aegis, points), toHealth = points - aegisLoss, healthLoss = Math.min(health, toHealth), excess = toHealth - healthLoss;
+        aegis -= aegisLoss;
+        health -= healthLoss;
+        healthDamage += toHealth;
+        overkill += excess;
+        return Object.freeze({ id: r.id, type, mitigatedPoints: points, bypassAegis: bypass, beforeHealth, beforeAegis, aegisLoss, healthDamage: toHealth, healthLoss, overkill: excess, afterHealth: health, afterAegis: aegis });
+    });
+    return Object.freeze({ version: 2, initialHealth, initialAegis, total, healthDamage, healthLoss: initialHealth - health, aegisLoss: initialAegis - aegis, overkill, finalHealth: health, finalAegis: aegis, rows: Object.freeze(rows) });
+}
+
+return Object.freeze({DAMAGE_LEAVES,readDamageLeaf,DAMAGE_SCOPES,damageScopeLeaves,routeMitigatedDamage});
+})();
+modules["packages/engine/src/resolved-resource-settlement.js"]=(()=>{
+const {STAT_MAX}=modules["packages/contracts/src/statistics.js"];
+const {isDefinitionId}=modules["packages/content-schema/src/registry.js"];
+const {createStatSnapshot, recalculateStatSnapshot, RESOURCE_IDS}=modules["packages/combat/src/intrinsic-statistics.js"];
+const {routeMitigatedDamage}=modules["packages/combat/src/damage-routing.js"];
+const {MAX_LIMITS}=modules["packages/effect-system/src/effect-registry.js"];
+const noAttributes = Object.freeze({ might: 0, finesse: 0, constitution: 0, intellect: 0, spirit: 0, presence: 0 });
+const token = /^[a-z0-9][a-z0-9-]{0,95}$/;
+function record(v, keys) {
+    if (v === null || typeof v !== 'object' || ![null, Object.prototype].includes(Object.getPrototypeOf(v)) || Reflect.ownKeys(v).length !== keys.length)
+        throw new TypeError('Invalid settlement record');
+    return Object.fromEntries(keys.map(k => { const d = Object.getOwnPropertyDescriptor(v, k); if (!d || !d.enumerable || !('value' in d))
+        throw new TypeError('Invalid settlement field: ' + k); return [k, d.value]; }));
+}
+function identifier(v) { if (typeof v !== 'string' || !token.test(v))
+    throw new TypeError('Invalid settlement identifier'); return v; }
+function amount(v, min = 0) { if (typeof v !== 'number' || !Number.isSafeInteger(v) || v < min || v > STAT_MAX)
+    throw new RangeError('Invalid resolved amount'); return v === 0 ? 0 : v; }
+function readSnapshot(v) {
+    const s = record(v, ['stats', 'resources']);
+    // Existing authority validates every native stat and resource maximum/current pair.
+    return recalculateStatSnapshot(s, s.stats, noAttributes, []);
+}
+function readActors(v) {
+    if (!Array.isArray(v) || v.length < 1 || v.length > 128 || Reflect.ownKeys(v).length !== v.length + 1)
+        throw new TypeError('Invalid settlement actors');
+    const ids = new Set();
+    const actors = Array.from({ length: v.length }, (_, i) => { const d = Object.getOwnPropertyDescriptor(v, String(i)); if (!d || !d.enumerable || !('value' in d))
+        throw new TypeError('Invalid settlement actor'); const r = record(d.value, ['id', 'snapshot']), id = identifier(r.id); if (ids.has(id))
+        throw new TypeError('Duplicate settlement actor'); ids.add(id); return Object.freeze({ id, snapshot: readSnapshot(r.snapshot) }); });
+    return Object.freeze(actors.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+const common = ['id', 'parentId', 'sourceId', 'targetId', 'sourceDefinitionId', 'kind'];
+function readOutcome(v) {
+    const kind = v && typeof v === 'object' ? Object.getOwnPropertyDescriptor(v, 'kind')?.value : undefined;
+    if (kind !== 'resolved-damage' && kind !== 'resolved-heal')
+        throw new TypeError('Expected already-resolved damage or direct healing');
+    const r = record(v, kind === 'resolved-damage' ? [...common, 'healthDamage', 'aegisLoss'] : [...common, 'healthHealing']);
+    if (!isDefinitionId(r.sourceDefinitionId))
+        throw new TypeError('Invalid settlement source definition');
+    const identity = { id: identifier(r.id), parentId: r.parentId === null ? null : identifier(r.parentId), sourceId: identifier(r.sourceId), targetId: identifier(r.targetId), sourceDefinitionId: r.sourceDefinitionId };
+    return kind === 'resolved-damage' ? Object.freeze({ ...identity, kind: 'resolved-damage', healthDamage: amount(r.healthDamage), aegisLoss: amount(r.aegisLoss) }) : Object.freeze({ ...identity, kind: 'resolved-heal', healthHealing: amount(r.healthHealing, 1) });
+}
+function applyOutcome(target, outcome, depth) {
+    const before = target.snapshot, { health, mana, aegis } = before.resources;
+    // No assumed revive/downed/dead policy. Only ordinary transitions of a positive Health pool.
+    if (health.current === 0)
+        throw new RangeError('Zero Health requires a separate life-state resolution contract');
+    let nextHealth = health.current, nextAegis = aegis.current, overkill = 0, overheal = 0;
+    if (outcome.kind === 'resolved-damage') {
+        if (outcome.aegisLoss > aegis.current)
+            throw new RangeError('Resolved Aegis loss exceeds current pool; routing is upstream');
+        nextAegis -= outcome.aegisLoss;
+        nextHealth = Math.max(0, health.current - outcome.healthDamage);
+        overkill = Math.max(0, outcome.healthDamage - health.current);
+    }
+    else {
+        nextHealth = Math.min(health.maximum, health.current + outcome.healthHealing);
+        overheal = outcome.healthHealing - (nextHealth - health.current);
+    }
+    const after = createStatSnapshot(before.stats, noAttributes, [], { health: nextHealth, mana: mana.current, aegis: nextAegis });
+    const resources = Object.freeze(RESOURCE_IDS.map(resource => Object.freeze({ resource, before: before.resources[resource], after: after.resources[resource], currentDelta: after.resources[resource].current - before.resources[resource].current, maximumDelta: 0 })));
+    return Object.freeze({ outcome, depth, before, after, resources, overkill, overheal });
+}
+/** Engine-only boundary. Inputs are already authorized, mitigated and routed; NEVER raw rule intents.
+ * This bounded ledger commits actual resource changes and receipts; it does not decide hit legality,
+ * damage types, mitigation, life-state transitions, or dispatch new trigger events. */
+function createResolvedResourceSettlement(actors) {
+    let current = Object.freeze({ revision: 0, actors: readActors(actors), receipts: Object.freeze([]) });
+    function prepare(expectedRevision, input, routing) {
+        if (expectedRevision !== current.revision)
+            throw new RangeError('Stale resource settlement revision');
+        if (current.receipts.length >= MAX_LIMITS.events)
+            throw new RangeError('Resource settlement event budget exceeded');
+        const outcome = readOutcome(input);
+        if (current.receipts.some(r => r.outcome.id === outcome.id))
+            throw new TypeError('Duplicate settlement event');
+        const parent = outcome.parentId === null ? null : current.receipts.find(r => r.outcome.id === outcome.parentId);
+        if (parent === undefined)
+            throw new TypeError('Unknown settlement parent');
+        const depth = (parent?.depth ?? 0) + 1;
+        if (depth > MAX_LIMITS.depth)
+            throw new RangeError('Resource settlement depth exceeded');
+        const target = current.actors.find(a => a.id === outcome.targetId);
+        if (!target || !current.actors.some(a => a.id === outcome.sourceId))
+            throw new TypeError('Unknown settlement actor');
+        const applied = applyOutcome(target, outcome, depth);
+        const receipt = routing === undefined ? applied : Object.freeze({ ...applied, routing });
+        if (routing && (receipt.after.resources.health.current !== routing.finalHealth || receipt.after.resources.aegis.current !== routing.finalAegis || receipt.overkill !== routing.overkill))
+            throw new Error('Routing settlement mismatch');
+        const snapshot = Object.freeze({ revision: current.revision + 1, actors: Object.freeze(current.actors.map(a => a.id === target.id ? Object.freeze({ id: a.id, snapshot: receipt.after }) : a)), receipts: Object.freeze([...current.receipts, receipt]) });
+        return Object.freeze({ snapshot, receipt });
+    }
+    function preview(expectedRevision, input) { return prepare(expectedRevision, input); }
+    function commit(expectedRevision, input) { const result = preview(expectedRevision, input); current = result.snapshot; return result; }
+    /** Explicit trusted boundary for already-mitigated canonical v2 components. No raw intents. */
+    function previewMitigatedDamage(expectedRevision, input) {
+        if (expectedRevision !== current.revision)
+            throw new RangeError('Stale resource settlement revision');
+        const r = record(input, [...common, 'components']);
+        if (r.kind !== 'mitigated-damage')
+            throw new TypeError('Expected mitigated damage components');
+        const target = current.actors.find(a => a.id === r.targetId);
+        if (!target)
+            throw new TypeError('Unknown settlement actor');
+        const routing = routeMitigatedDamage(target.snapshot.resources.health.current, target.snapshot.resources.aegis.current, r.components);
+        const { components: _, ...identity } = r;
+        return prepare(expectedRevision, { ...identity, kind: 'resolved-damage', healthDamage: routing.healthDamage, aegisLoss: routing.aegisLoss }, routing);
+    }
+    function commitMitigatedDamage(expectedRevision, input) { const result = previewMitigatedDamage(expectedRevision, input); current = result.snapshot; return result; }
+    return Object.freeze({ snapshot: () => current, preview, commit, previewMitigatedDamage, commitMitigatedDamage });
+}
+
+return Object.freeze({createResolvedResourceSettlement});
+})();
+modules["packages/engine/src/authorized-event-resolution.js"]=(()=>{
+const {createEffectRegistry, MAX_LIMITS}=modules["packages/effect-system/src/effect-registry.js"];
+const {createResolvedResourceSettlement}=modules["packages/engine/src/resolved-resource-settlement.js"];
+const token = /^[a-z0-9][a-z0-9-]{0,95}$/;
+const kinds = ['action', 'attack', 'cast', 'hit', 'periodic-tick', 'damage-taken', 'round-start', 'round-end'];
+const valid = (v) => typeof v === 'string' && token.test(v);
+function record(v, keys) {
+    if (!v || typeof v !== 'object' || ![null, Object.prototype].includes(Object.getPrototypeOf(v)) || Reflect.ownKeys(v).length !== keys.length)
+        throw new TypeError('Invalid authorized event record');
+    return Object.fromEntries(keys.map(k => { const d = Object.getOwnPropertyDescriptor(v, k); if (!d || !d.enumerable || !('value' in d))
+        throw new TypeError('Invalid authorized event field: ' + k); return [k, d.value]; }));
+}
+function list(v, max) {
+    if (!Array.isArray(v) || v.length > max || Reflect.ownKeys(v).length !== v.length + 1)
+        throw new TypeError('Invalid authorized event list');
+    return Array.from({ length: v.length }, (_, i) => { const d = Object.getOwnPropertyDescriptor(v, String(i)); if (!d || !d.enumerable || !('value' in d))
+        throw new TypeError('Invalid authorized event list entry'); return d.value; });
+}
+function tags(v) { const a = list(v, 64); if (!a.every(valid) || new Set(a).size !== a.length)
+    throw new TypeError('Invalid authorized event tags'); return Object.freeze(a); }
+function id(v) { if (!valid(v))
+    throw new TypeError('Invalid authorized event ID'); return v; }
+/** One isolated atomic transaction over a trusted, already-authorized event plan.
+ * Actual dispatcher runs once; each event evaluates the pre-settlement snapshot. Only explicit
+ * already-mitigated damage/direct healing inputs settle. No effect intent is promoted into a hit,
+ * no costs, ownership, mitigation, resurrection or child triggers are inferred. Caller must
+ * establish these upstream and must not treat this adapter as a public action authorization API. */
+function resolveAuthorizedEventPlan(registry, actors, steps, limits = MAX_LIMITS) {
+    const metadata = list(actors, 128).map(a => { const r = record(a, ['id', 'team', 'eligible', 'tags', 'snapshot']); if (typeof r.eligible !== 'boolean')
+        throw new TypeError('Invalid actor eligibility'); return Object.freeze({ id: id(r.id), team: id(r.team), eligible: r.eligible, tags: tags(r.tags), snapshot: r.snapshot }); });
+    const ledger = createResolvedResourceSettlement(metadata.map(a => ({ id: a.id, snapshot: a.snapshot }))), initial = ledger.snapshot();
+    const byId = new Map(metadata.map(a => [a.id, a]));
+    const plan = list(steps, MAX_LIMITS.events).map(s => {
+        const r = record(s, ['parentId', 'event', 'bindings', 'settlement']), e = record(r.event, ['id', 'kind', 'sourceId', 'targetId', 'tags']);
+        if (typeof e.kind !== 'string' || !kinds.includes(e.kind))
+            throw new TypeError('Invalid event kind');
+        const event = Object.freeze({ id: id(e.id), kind: e.kind, sourceId: id(e.sourceId), targetId: e.targetId === null ? null : id(e.targetId), tags: tags(e.tags) });
+        if (!byId.has(event.sourceId) || (event.targetId !== null && !byId.has(event.targetId)))
+            throw new TypeError('Unknown event actor');
+        const bindings = Object.freeze(list(r.bindings, 128).map(v => { const b = record(v, ['id', 'effectId', 'ownerId', 'sourceDefinitionId']); const ownerId = id(b.ownerId); if (!byId.has(ownerId))
+            throw new TypeError('Unknown binding owner'); if (typeof b.effectId !== 'string' || typeof b.sourceDefinitionId !== 'string')
+            throw new TypeError('Invalid binding identity'); return Object.freeze({ id: id(b.id), effectId: b.effectId, ownerId, sourceDefinitionId: b.sourceDefinitionId }); }));
+        const settlement = r.settlement === null ? null : record(r.settlement, Object.getOwnPropertyDescriptor(r.settlement, 'kind')?.value === 'mitigated-damage' ? ['kind', 'sourceDefinitionId', 'components'] : ['kind', 'sourceDefinitionId', 'healthHealing']);
+        if (settlement && settlement.kind !== 'mitigated-damage' && settlement.kind !== 'resolved-heal')
+            throw new TypeError('Expected authorized resolved outcome, not raw intent');
+        return { parentId: r.parentId === null ? null : id(r.parentId), event, bindings, settlement };
+    });
+    const rows = [];
+    const ancestry = new Map();
+    let cursor = 0;
+    const result = createEffectRegistry(registry).inspectDispatchSequence(plan, step => {
+        const state = ledger.snapshot();
+        const context = Object.freeze(state.actors.map(a => { const m = byId.get(a.id); return Object.freeze({ id: a.id, team: m.team, eligible: m.eligible && a.snapshot.resources.health.current > 0, tags: m.tags, health: a.snapshot.resources.health.current, maxHealth: a.snapshot.resources.health.maximum }); }));
+        if (step.settlement) {
+            const source = context.find(a => a.id === step.event.sourceId), target = context.find(a => a.id === step.event.targetId);
+            if (!source?.eligible || !target?.eligible)
+                throw new RangeError('Settlement requires eligible positive-Health actors');
+            if (step.settlement.kind === 'mitigated-damage' && !['hit', 'periodic-tick'].includes(step.event.kind))
+                throw new TypeError('Mitigated damage requires an explicit hit or periodic-tick event');
+            if (step.settlement.kind === 'resolved-heal' && !['action', 'cast', 'periodic-tick'].includes(step.event.kind))
+                throw new TypeError('Direct healing requires an explicit action, cast or periodic-tick event');
+        }
+        return Object.freeze({ parentId: step.parentId, event: step.event, actors: context, bindings: step.bindings });
+    }, (item, intents) => {
+        const step = plan[cursor++], before = ledger.snapshot().revision;
+        const receiptParentId = item.parentId === null ? null : ancestry.get(item.parentId);
+        let receipt = null;
+        if (step.settlement) {
+            const s = step.settlement, common = { id: item.event.id, parentId: receiptParentId, sourceId: item.event.sourceId, targetId: item.event.targetId, sourceDefinitionId: s.sourceDefinitionId };
+            receipt = s.kind === 'mitigated-damage' ? ledger.commitMitigatedDamage(before, { ...common, kind: s.kind, components: s.components }).receipt : ledger.commit(before, { ...common, kind: s.kind, healthHealing: s.healthHealing }).receipt;
+        }
+        ancestry.set(item.event.id, receipt ? item.event.id : receiptParentId);
+        rows.push(Object.freeze({ eventId: item.event.id, parentId: item.parentId, receipt, receiptParentId: receipt ? receiptParentId : null, intents, revisionBefore: before, revisionAfter: ledger.snapshot().revision }));
+    }, limits);
+    return Object.freeze({ initial, snapshot: ledger.snapshot(), events: Object.freeze(rows), dispatch: result });
+}
+
+return Object.freeze({resolveAuthorizedEventPlan});
+})();
+modules["packages/engine/src/inspection-example.js"]=(()=>{
+const {BASE_STATS}=modules["packages/contracts/src/statistics.js"];
+const {createStatSnapshot}=modules["packages/combat/src/intrinsic-statistics.js"];
+const {createActionBudget}=modules["packages/combat/src/action-budget.js"];
+const {createCastingMethods}=modules["packages/combat/src/casting-methods.js"];
+const {resolveAuthorizedEventPlan}=modules["packages/engine/src/authorized-event-resolution.js"];
+const {inspectStatTransition}=modules["packages/engine/src/effect-inspection.js"];
+/** Explicit diagnostic fixtures, independent of the authored draft; no normal save or combat state. */
+function inspectEngineExample(enabled, spell) {
+    const actor = 'i1-' + '0'.repeat(32) + '-0000000000000001';
+    const source = 'owner:feat:inspection-example', skill = 'owner:skill:inspection-example', other = 'owner:skill:other-example';
+    const base = { ...Object.fromEntries(Object.entries(BASE_STATS).map(([id, m]) => [id, Math.max(0, m.min)])), 'stat:max-health': 100, 'stat:max-mana': 40, 'stat:max-aegis': 20 };
+    const before = createStatSnapshot(base, { might: 0, finesse: 0, constitution: 0, intellect: 0, spirit: 0, presence: 0 }, [], { health: 80, mana: 25, aegis: 15 });
+    const row = (id, operation, amount, stat = 'stat:max-health', scope = 'global', condition = null) => ({ sourceId: actor, sourceDefinitionId: source, modifierId: 'owner:modifier:' + id, stat, unit: 'points', scope, operation, amount, condition });
+    const rows = [row('flat', 'flat', 20), row('increase', 'increased', 5000), row('reduced', 'reduced', 1000), row('more', 'more', 2500, 'stat:max-health', 'global', { kind: 'tag', tag: 'sample-active', present: true }), row('less', 'less', 1000), row('local', 'flat', 10, 'stat:max-health', 'local'), row('mana', 'less', 5000, 'stat:max-mana')];
+    const stat = inspectStatTransition(before, base, rows, enabled ? ['sample-active'] : [], [{ stat: 'stat:max-health', min: 1, max: 180 }]);
+    const rate = { numerator: '2', denominator: '6', unit: 'per-second' };
+    const budget = createActionBudget([{ actorId: actor, attackRate: rate, castRate: rate }]);
+    const methods = createCastingMethods([{ skill }, { skill: other }], [{ source, skill, mode: 'replace', methods: [{ components: ['mind'] }] }, { source, skill: other, mode: 'add', methods: [{ components: ['gesture'] }] }], budget, () => ({ skills: [skill, other], sources: enabled ? [source] : [], hands: ['free', 'free'], ready: () => true }));
+    const chosen = spell ? skill : other, casting = methods.inspectChoices(actor, chosen);
+    const budgetBefore = budget.snapshot(), method = casting.choices[0];
+    const cast = methods.cast(actor, chosen, method.id, budgetBefore.revision);
+    return Object.freeze({ stat, casting, method: method.id, cast, budgetBefore, budgetAfter: budget.snapshot() });
+}
+/** Separate trusted settlement fixture. Mitigated quantities are inputs; routing is real. */
+function inspectResolvedExample() {
+    const actor = 'i1-' + '0'.repeat(32) + '-0000000000000001';
+    const source = 'owner:feat:exact-health-example';
+    const base = { ...Object.fromEntries(Object.entries(BASE_STATS).map(([id, m]) => [id, Math.max(0, m.min)])), 'stat:max-health': 100, 'stat:max-mana': 40, 'stat:max-aegis': 20 };
+    const before = createStatSnapshot(base, { might: 0, finesse: 0, constitution: 0, intellect: 0, spirit: 0, presence: 0 }, [], { health: 80, mana: 25, aegis: 15 });
+    const row = (id, operation, amount) => ({ sourceId: actor, sourceDefinitionId: source, modifierId: 'owner:modifier:' + id, stat: 'stat:max-health', unit: 'points', scope: 'global', operation, amount, condition: null });
+    const flat = row('flat', 'flat', 20), exact = row('exact', 'override', 1);
+    const active = inspectStatTransition(before, base, [flat, exact], []);
+    const removed = inspectStatTransition(active.snapshot, base, [flat], []);
+    const binding = { id: 'resolved-example-binding', effectId: 'owner:effect:resolved-example', ownerId: 'player', sourceDefinitionId: 'owner:feat:resolved-example' };
+    const rule = { id: 'owner:rule:resolved-example', priority: 0, trigger: { event: 'damage-taken', scope: 'owner-target' }, conditions: [{ kind: 'target-health-below', value: 70 }], selector: 'self', operations: [{ kind: 'heal', amount: 10 }] };
+    const registry = JSON.stringify({ version: 1, effects: [{ id: binding.effectId, includes: [], rules: JSON.stringify({ version: 1, rules: [rule] }) }] });
+    const events = resolveAuthorizedEventPlan(registry, [{ id: 'player', team: 'party', eligible: true, tags: [], snapshot: before }, { id: 'enemy', team: 'enemy', eligible: true, tags: [], snapshot: before }], [
+        { parentId: null, event: { id: 'resolved-hit', kind: 'hit', sourceId: 'enemy', targetId: 'player', tags: [] }, bindings: [], settlement: { sourceDefinitionId: 'owner:skill:diagnostic-hit', kind: 'mitigated-damage', components: [{ id: 'physical', type: 'physical', mitigatedPoints: 20 }, { id: 'divine', type: 'divine', mitigatedPoints: 7 }] } },
+        { parentId: 'resolved-hit', event: { id: 'explicit-damage-taken', kind: 'damage-taken', sourceId: 'enemy', targetId: 'player', tags: [] }, bindings: [binding], settlement: null },
+        { parentId: 'explicit-damage-taken', event: { id: 'resolved-heal', kind: 'cast', sourceId: 'player', targetId: 'player', tags: [] }, bindings: [], settlement: { sourceDefinitionId: 'owner:skill:diagnostic-heal', kind: 'resolved-heal', healthHealing: 50 } }
+    ]);
+    return Object.freeze({ active, removed, hit: events.events[0].receipt, heal: events.events[2].receipt, events });
+}
+
+return Object.freeze({inspectEngineExample,inspectResolvedExample});
+})();
+modules["apps/creator-studio/src/rule-draft.js"]=(()=>{
+const {BASE_STATS}=modules["packages/contracts/src/statistics.js"];
+const {createStatSnapshot}=modules["packages/combat/src/intrinsic-statistics.js"];
+const {readDamageLeaf}=modules["packages/combat/src/damage-routing.js"];
+const {resolveAuthorizedEventPlan}=modules["packages/engine/src/authorized-event-resolution.js"];
+const {inspectEventPlan}=modules["packages/engine/src/effect-inspection.js"];
+const {inspectDamageComponent, parseRules}=modules["packages/effect-system/src/rules.js"];
+const {isDefinitionId}=modules["packages/content-schema/src/registry.js"];
+function template(index, slug) {
+    const rule = { id: 'owner:rule:' + slug + '-1', priority: 0, trigger: { event: 'hit', scope: 'owner-source' },
+        conditions: [{ kind: 'event-tag', tag: 'spell' }], selector: 'event-target', operations: [{ kind: 'increase-damage', damageType: 'fire', amount: 500 }], limit: 1 };
+    if (index === 1) {
+        rule.conditions = [{ kind: 'target-health-below', value: 50 }];
+        rule.operations = [{ kind: 'damage', damageType: 'fire', amount: 8 }, { kind: 'heal', amount: 2 }];
+    }
+    return { name: index === 1 ? 'Conditional strike' : 'Fire spell modifier', source: 'owner:feat:' + slug, branches: [rule] };
+}
+function quickCompatible(d) {
+    const b = d.branches[0], c = b?.conditions[0], op = b?.operations[0];
+    return d.branches.length === 1 && b?.trigger.event === 'hit' && b.trigger.scope === 'owner-source' &&
+        b.selector === 'event-target' && b.conditions.length === 1 && c?.kind === 'event-tag' && c.tag === 'spell' &&
+        b.operations.length === 1 && op?.kind === 'increase-damage' && b.limit === 1;
+}
+function validateDraft(d) {
+    if (!d || typeof d.name !== 'string' || !d.name.trim() || d.name.length > 100 || !isDefinitionId(d.source) ||
+        !Array.isArray(d.branches) || d.branches.length < 1 || d.branches.length > 16)
+        throw Error('Check rule name, source or branch count.');
+    for (const b of d.branches) {
+        if (!Number.isSafeInteger(b.limit) || b.limit < 1 || b.limit > 128 ||
+            !b.conditions.every(c => ['event-tag', 'target-tag', 'target-health-below'].includes(c.kind)) ||
+            !b.operations.every(o => ['damage', 'heal', 'increase-damage'].includes(o.kind)))
+            throw Error('Unsupported block in this editor.');
+    }
+    const text = JSON.stringify({ version: 1, rules: d.branches });
+    parseRules(text);
+    return text;
+}
+function duplicateDraft(d, slug) {
+    const copy = structuredClone(d);
+    copy.name = (copy.name.slice(0, 95) + ' copy');
+    copy.source = 'owner:' + d.source.split(':')[1] + ':' + slug;
+    copy.branches.forEach((b, i) => b.id = 'owner:rule:' + slug + '-' + (i + 1));
+    validateDraft(copy);
+    return copy;
+}
+function previewDraft(d, event, spell, health) {
+    const ctx = { ownerId: 'player', sourceDefinitionId: d.source, event: { id: 'sample', kind: event, sourceId: 'player', targetId: 'enemy', tags: spell ? ['spell'] : ['attack'] },
+        actors: [{ id: 'player', team: 'a', eligible: true, tags: [], health: 100 }, { id: 'enemy', team: 'b', eligible: true, tags: ['enemy'], health }] };
+    const effectId = 'owner:effect:preview';
+    const dispatch = inspectEventPlan(JSON.stringify({ version: 1, effects: [{ id: effectId, includes: [], rules: validateDraft(d) }] }), [{ parentId: null, event: ctx.event, actors: ctx.actors, bindings: [{ id: 'sample-binding', effectId, ownerId: ctx.ownerId, sourceDefinitionId: ctx.sourceDefinitionId }] }]);
+    const inspection = Object.freeze({ intents: dispatch.intents, trace: Object.freeze(dispatch.trace.flatMap(row => row.kind === 'rule' ? [row.decision] : [])), truncated: dispatch.truncated, usage: dispatch.usage });
+    const components = [inspectDamageComponent(100, 'fire', 'sample', 'enemy', inspection.intents), inspectDamageComponent(100, 'cold', 'sample', 'enemy', inspection.intents)];
+    return { intents: inspection.intents, fire: components[0].result, cold: components[1].result, inspection, components, dispatch };
+}
+/** Preserve signed integer validation; buttons never manufacture fractional or out-of-range priorities. */
+function readPriority(text) { return /^[+-]?\d+$/.test(text.trim()) ? Number(text) : NaN; }
+function shiftPriority(value, delta) { if (!Number.isSafeInteger(value) || value < -1000 || value > 1000)
+    throw RangeError('Invalid priority'); return Math.max(-1000, Math.min(1000, value + delta)); }
+function previewResolvedDraft(d, s) {
+    const integer = (v, min, max) => { if (!Number.isSafeInteger(v) || v < min || v > max)
+        throw RangeError('Invalid scenario integer: expected ' + min + ' to ' + max); return v; };
+    const health = integer(s.health, 1, 100), aegis = integer(s.aegis, 0, 20), damage = integer(s.damage, 0, 1000000000), healing = integer(s.healing, 0, 1000000000);
+    const type = readDamageLeaf(2, s.damageType);
+    if (typeof s.spell !== 'boolean' || typeof s.followUp !== 'boolean' || !['source', 'target'].includes(s.owner))
+        throw TypeError('Invalid scenario choices');
+    const rules = validateDraft(d), effectId = 'owner:effect:scenario-preview', binding = { id: 'scenario-binding', effectId, ownerId: s.owner === 'source' ? 'player' : 'enemy', sourceDefinitionId: d.source };
+    const base = { ...Object.fromEntries(Object.entries(BASE_STATS).map(([id, m]) => [id, Math.max(0, m.min)])), 'stat:max-health': 100, 'stat:max-mana': 40, 'stat:max-aegis': 20 };
+    const attrs = { might: 0, finesse: 0, constitution: 0, intellect: 0, spirit: 0, presence: 0 };
+    const actor = (id, team, h, a) => ({ id, team, eligible: true, tags: id === 'enemy' ? ['enemy'] : [], snapshot: createStatSnapshot(base, attrs, [], { health: h, mana: 25, aegis: a }) });
+    const actors = [actor('player', 'a', 100, 20), actor('enemy', 'b', health, aegis)], tags = [s.spell ? 'spell' : 'attack'];
+    const steps = [{ parentId: null, event: { id: 'scenario-hit', kind: 'hit', sourceId: 'player', targetId: 'enemy', tags }, bindings: [binding], settlement: { kind: 'mitigated-damage', sourceDefinitionId: 'owner:skill:scenario-damage', components: [{ id: 'scenario-component', type, mitigatedPoints: damage }] } }];
+    if (s.followUp)
+        steps.push({ parentId: 'scenario-hit', event: { id: 'scenario-taken', kind: 'damage-taken', sourceId: 'player', targetId: 'enemy', tags }, bindings: [binding], settlement: null });
+    if (healing > 0)
+        steps.push({ parentId: steps.at(-1).event.id, event: { id: 'scenario-heal', kind: 'cast', sourceId: 'enemy', targetId: 'enemy', tags: ['spell'] }, bindings: [binding], settlement: { kind: 'resolved-heal', sourceDefinitionId: 'owner:skill:scenario-healing', healthHealing: healing } });
+    return resolveAuthorizedEventPlan(JSON.stringify({ version: 1, effects: [{ id: effectId, includes: [], rules }] }), actors, steps);
+}
+
+return Object.freeze({template,quickCompatible,validateDraft,duplicateDraft,previewDraft,readPriority,shiftPriority,previewResolvedDraft});
+})();
+modules["apps/creator-studio/src/rule-workshop.js"]=(()=>{
+const {inspectEngineExample, inspectResolvedExample}=modules["packages/engine/src/inspection-example.js"];
+/// <reference lib="dom" />
+const {openIndexedStorage}=modules["packages/persistence/browser/indexeddb.js"];
+const {DAMAGE_LEAVES}=modules["packages/combat/src/damage-routing.js"];
+const {duplicateDraft, previewDraft, previewResolvedDraft, quickCompatible, readPriority, shiftPriority, template, validateDraft}=modules["apps/creator-studio/src/rule-draft.js"];
+const root = document.querySelector('#rule-tools');
+const el = (tag, text = '') => { const n = document.createElement(tag); n.textContent = text; return n; };
+const nameId = () => 'r-' + crypto.randomUUID().slice(0, 18);
+const damage = ['physical', 'fire', 'cold', 'electric', 'water', 'earth', 'acid', 'light', 'force', 'holy', 'dark', 'soul'];
+const events = ['action', 'attack', 'cast', 'hit', 'periodic-tick', 'damage-taken', 'round-start', 'round-end'];
+async function start() {
+    const db = await openIndexedStorage(indexedDB, 'aga-studio-rule-workshop-v1');
+    const key = 'draft:rule-workshop', record = await db.read(key);
+    let revision = record?.revision ?? null;
+    let docs = record ? JSON.parse(record.payload) : [template(0, 'ember')];
+    if (!Array.isArray(docs) || !docs.length || docs.length > 64)
+        throw Error('Invalid stored rule collection');
+    docs.forEach(validateDraft);
+    let selected = 0, advanced = !quickCompatible(docs[0]), query = '', sampleSpell = true, sampleEvent = 'hit', sampleHealth = 40, exampleActive = true, examplePrimary = true;
+    let scenarioOpen = false;
+    let scenario = { health: 80, aegis: 15, damageType: 'physical', damage: 27, healing: 50, spell: true, owner: 'target', followUp: true };
+    const undo = [];
+    const message = el('p');
+    message.setAttribute('role', 'status');
+    function change(fn) { undo.push({ docs: structuredClone(docs), selected }); if (undo.length > 32)
+        undo.shift(); fn(); message.textContent = 'Unsaved changes'; }
+    function draw() {
+        const current = docs[selected], bar = el('section'), form = el('section'), test = el('section');
+        function field(parent, label, control) { const l = el('label', label); l.append(control); parent.append(l); }
+        function input(parent, label, value, set) {
+            const i = el('input');
+            i.type = typeof value === 'number' ? 'number' : 'text';
+            i.value = String(value);
+            i.onchange = () => { change(() => set(i.value)); draw(); };
+            field(parent, label, i);
+        }
+        function choice(parent, label, values, value, set) {
+            const c = el('select');
+            for (const v of values) {
+                const o = el('option', v);
+                o.value = v;
+                c.append(o);
+            }
+            c.value = value;
+            c.onchange = () => { set(c.value); draw(); };
+            field(parent, label, c);
+            return c;
+        }
+        function button(parent, label, fn, disabled = false) { const b = el('button', label); b.type = 'button'; b.disabled = disabled; b.onclick = fn; parent.append(b); }
+        function edit(fn) { change(fn); draw(); }
+        const search = el('input');
+        search.type = 'search';
+        search.value = query;
+        field(bar, 'Search rules', search);
+        const list = el('div');
+        bar.append(list);
+        function results() {
+            list.replaceChildren();
+            docs.forEach((d, i) => {
+                if (d.name.toLowerCase().includes(query.toLowerCase()))
+                    button(list, d.name, () => {
+                        selected = i;
+                        advanced = !quickCompatible(d);
+                        draw();
+                    }, i === selected);
+            });
+        }
+        search.oninput = () => { query = search.value; results(); };
+        results();
+        function add(doc) { if (docs.length >= 64) {
+            message.textContent = 'Rule limit reached.';
+            return;
+        } edit(() => { docs.push(doc); selected = docs.length - 1; query = ''; advanced = !quickCompatible(doc); }); }
+        button(bar, 'New Fire spell modifier', () => add(template(0, nameId())));
+        button(bar, 'New conditional strike', () => add(template(1, nameId())));
+        button(bar, 'Duplicate rule', () => { try {
+            add(duplicateDraft(current, nameId()));
+        }
+        catch (e) {
+            message.textContent = String(e);
+        } });
+        button(bar, 'Undo change', () => { const old = undo.pop(); docs = old.docs; selected = old.selected; advanced = !quickCompatible(docs[selected]); draw(); message.textContent = 'Change undone. Save to retain it.'; }, !undo.length);
+        form.append(el('h2', advanced ? 'Advanced rules' : 'Quick modifier'));
+        input(form, 'Rule name', current.name, s => current.name = s);
+        button(form, advanced ? 'Quick mode' : 'Advanced mode', () => { if (advanced && !quickCompatible(current)) {
+            message.textContent = 'This rule uses advanced blocks. All blocks are preserved.';
+            return;
+        } advanced = !advanced; draw(); });
+        const num = (s) => s.trim() === '' ? NaN : Number(s);
+        function effect(parent, o) {
+            if (o.kind !== 'heal')
+                choice(parent, 'Damage component', damage, o.damageType, s => change(() => o.damageType = s));
+            if (o.kind === 'increase-damage')
+                input(parent, 'Increased damage (%)', o.amount / 100, s => { const n = num(s) * 100; o.amount = Math.abs(n - Math.round(n)) < 1e-8 ? Math.round(n) : NaN; });
+            else
+                input(parent, 'Amount (points)', o.amount, s => o.amount = num(s));
+        }
+        if (!advanced)
+            effect(form, current.branches[0].operations[0]);
+        else {
+            input(form, 'Source definition', current.source, s => current.source = s);
+            current.branches.forEach((b, idx) => {
+                const section = el('fieldset');
+                section.append(el('legend', 'Branch ' + (idx + 1)));
+                form.append(section);
+                choice(section, 'When', events, b.trigger.event, s => change(() => b.trigger.event = s));
+                choice(section, 'Source scope', ['owner-source', 'owner-target', 'any'], b.trigger.scope, s => change(() => b.trigger.scope = s));
+                choice(section, 'Target', ['self', 'event-source', 'event-target', 'allies', 'enemies'], b.selector, s => change(() => b.selector = s));
+                // Signed values need a normal text keyboard and dedicated touch controls, not number-keyboard minus support.
+                input(section, 'Priority', String(b.priority), s => b.priority = readPriority(s));
+                const validPriority = Number.isSafeInteger(b.priority) && b.priority >= -1000 && b.priority <= 1000;
+                const priorityTools = el('div');
+                priorityTools.setAttribute('aria-label', 'Priority controls');
+                priorityTools.className = 'priority-controls';
+                section.append(priorityTools);
+                button(priorityTools, 'Decrease priority', () => edit(() => b.priority = shiftPriority(b.priority, -1)), !validPriority || b.priority === -1000);
+                button(priorityTools, 'Increase priority', () => edit(() => b.priority = shiftPriority(b.priority, 1)), !validPriority || b.priority === 1000);
+                button(priorityTools, 'Reset priority', () => edit(() => b.priority = 0), b.priority === 0);
+                section.append(el('small', 'Lower numbers run first. Allowed integer range: -1000 to 1000.'));
+                input(section, 'Target limit per event', b.limit, s => b.limit = num(s));
+                b.conditions.forEach((c, i) => {
+                    choice(section, 'If', ['event-tag', 'target-tag', 'target-health-below'], c.kind, s => change(() => b.conditions[i] = s === 'target-health-below' ? { kind: s, value: 50 } : { kind: s, tag: 'spell' }));
+                    if (c.kind === 'target-health-below')
+                        input(section, 'Health below', c.value, s => c.value = num(s));
+                    else
+                        input(section, 'Required tag', c.tag, s => c.tag = s);
+                    button(section, 'Remove condition', () => edit(() => b.conditions.splice(i, 1)));
+                });
+                button(section, 'Add condition', () => edit(() => b.conditions.push({ kind: 'event-tag', tag: 'spell' })), b.conditions.length >= 16);
+                b.operations.forEach((o, i) => {
+                    choice(section, 'Then', ['damage', 'heal', 'increase-damage'], o.kind, s => change(() => b.operations[i] = s === 'heal' ? { kind: s, amount: 1 } : { kind: s, amount: s === 'damage' ? 1 : 500, damageType: 'fire' }));
+                    effect(section, o);
+                    button(section, 'Remove effect', () => edit(() => b.operations.splice(i, 1)), b.operations.length === 1);
+                });
+                button(section, 'Add effect', () => edit(() => b.operations.push({ kind: 'heal', amount: 1 })), b.operations.length >= 8);
+                button(section, 'Remove branch', () => edit(() => current.branches.splice(idx, 1)), current.branches.length === 1);
+            });
+            button(form, 'Add branch', () => edit(() => { const b = template(1, nameId()).branches[0]; current.branches.push(b); }), current.branches.length >= 16);
+        }
+        test.append(el('h2', 'Test event'));
+        choice(test, 'Sample event', events, sampleEvent, s => sampleEvent = s);
+        choice(test, 'Damage source', ['Spell', 'Attack'], sampleSpell ? 'Spell' : 'Attack', s => sampleSpell = s === 'Spell');
+        const hp = el('input');
+        hp.type = 'number';
+        hp.value = String(sampleHealth);
+        hp.onchange = () => { sampleHealth = num(hp.value); draw(); };
+        field(test, 'Sample target Health', hp);
+        const result = el('p');
+        test.append(result);
+        const tracePanel = el('aside');
+        tracePanel.setAttribute('aria-label', 'Effect inspection');
+        tracePanel.className = 'rule-inspection';
+        tracePanel.append(el('h2', 'Effect inspection'));
+        const limitation = 'This test evaluates rule intents and additive component damage. Damage and heal intents do not change Health or dispatch new events. Damage/heal mitigation, numeric override modifiers and full combat resolution are not supported by this rule workshop yet. Separate engine examples below demonstrate actual statistic and skill contracts, not modifiers authored by this draft.';
+        tracePanel.append(el('p', limitation));
+        let valid = true;
+        try {
+            const r = previewDraft(current, sampleEvent, sampleSpell, sampleHealth);
+            result.textContent = 'Base 100 each · Fire ' + r.fire + ' · Cold ' + r.cold + ' · ' + r.intents.length + ' matched effects.';
+            for (const intent of r.intents)
+                test.append(el('p', intent.ruleId + ' · ' + intent.operation.kind + ' ' + intent.operation.amount + (intent.operation.kind === 'increase-damage' ? ' basis points' : ' points') + ' → ' + intent.targetId));
+            tracePanel.append(el('p', `Source ${current.source} · ${sampleSpell ? 'Spell' : 'Attack'} · ${sampleEvent} · target Health ${sampleHealth}. Rules run by ascending priority, then ID. All conditions use the event snapshot.`));
+            for (const component of r.components) {
+                const details = el('details');
+                details.append(el('summary', `${component.damageType}: ${component.base} → ${component.result}`), el('p', `Additive increase: ${component.additiveBasisPoints} basis points. Floor(${component.numerator} / ${component.denominator}) = ${component.result}.`));
+                for (const row of component.rows)
+                    details.append(el('p', `${row.intent.sourceDefinitionId} · ${row.intent.ruleId} · ${row.intent.operation.kind} · ${row.reason === 'applied' ? 'Applied' : 'Excluded: ' + row.reason}`));
+                tracePanel.append(details);
+            }
+            const decisions = el('details');
+            decisions.append(el('summary', `Decision trace (${r.inspection.trace.length} entries${r.inspection.truncated ? ', truncated' : ''})`));
+            for (const row of r.inspection.trace)
+                decisions.append(el('p', `${row.ruleId} · priority ${row.priority} · ${row.stage}${row.targetId ? ' / ' + row.targetId : ''} · ${row.outcome}: ${row.detail}`));
+            tracePanel.append(decisions);
+            const eventTrace = el('details');
+            eventTrace.append(el('summary', 'Event dispatch and binding trace'));
+            for (const row of r.dispatch.trace) {
+                if (row.kind === 'event')
+                    eventTrace.append(el('p', `${row.eventId} · ${row.eventKind} · parent ${row.parentId ?? 'none'} · depth ${row.depth}`));
+                else if (row.kind === 'effect')
+                    eventTrace.append(el('p', `${row.effectId} · binding ${row.bindingId} · source ${row.sourceDefinitionId} · ${row.outcome}`));
+            }
+            eventTrace.append(el('p', `Events ${r.dispatch.usage.events}; work ${r.dispatch.usage.work}; intents ${r.dispatch.usage.intents}. No child event was inferred from an intent.`));
+            tracePanel.append(eventTrace);
+            docs.forEach(validateDraft);
+        }
+        catch (e) {
+            valid = false;
+            result.textContent = 'Check the rule or sample values. ' + String(e);
+            tracePanel.replaceChildren(el('h2', 'Effect inspection'), el('p', 'Inspection unavailable. Correct the invalid rule or sample. ' + String(e)), el('p', limitation));
+        }
+        const example = el('details');
+        example.open = true;
+        example.append(el('summary', 'Isolated engine examples: stacking, skill replacement and resources'));
+        example.append(el('p', 'Known diagnostic fixtures, not your draft or a player save. Switch the sample source condition to compare actual engine results.'));
+        button(tracePanel, exampleActive ? 'Deactivate example source condition' : 'Activate example source condition', () => { exampleActive = !exampleActive; draw(); });
+        button(tracePanel, examplePrimary ? 'Inspect other example skill' : 'Inspect primary example skill', () => { examplePrimary = !examplePrimary; draw(); });
+        const x = inspectEngineExample(exampleActive, examplePrimary), st = x.stat.inspection.find(s => s.stat === 'stat:max-health');
+        example.append(el('p', `Maximum Health: base ${st.base}; flat ${st.flat}; additive ${st.additive} (${st.additiveBasisPoints} basis points); multiplicative ${st.multiplied} (factor ${st.multiplicativeNumerator}/${st.multiplicativeDenominator}); cap ${st.final}.`));
+        for (const row of st.rows)
+            example.append(el('p', `${row.row.sourceDefinitionId} · ${row.row.modifierId} · ${row.row.scope} · ${row.row.operation} ${row.row.amount} · ${row.reason}${row.row.condition?.kind === 'tag' ? ' · requires ' + (row.row.condition.present ? '' : 'absence of ') + row.row.condition.tag : ''}`));
+        for (const stat of x.stat.inspection.filter(s => s.stat !== 'stat:max-health' && s.rows.length)) {
+            example.append(el('p', `${stat.stat}: ${stat.base} → ${stat.final}; additive ${stat.additive}; multiplicative ${stat.multiplied}.`));
+            for (const row of stat.rows)
+                example.append(el('p', `${row.row.sourceDefinitionId} · ${row.row.modifierId} · ${row.row.operation} ${row.row.amount} · ${row.reason}`));
+        }
+        for (const row of x.stat.resources)
+            example.append(el('p', `${row.resource}: ${row.before.current}/${row.before.maximum} → ${row.after.current}/${row.after.maximum}; current change ${row.currentDelta}; maximum change ${row.maximumDelta}.`));
+        example.append(el('p', `Skill ${x.casting.skill}: native ${x.casting.native.join(', ')} (${x.casting.nativeReason}); allowed ${x.casting.choices.map(c => c.id).join(', ')}.`));
+        for (const row of x.casting.rows)
+            example.append(el('p', `${row.source} · ${row.skill} · ${row.mode} ${row.methods.join(', ')} · ${row.reason}`));
+        example.append(el('p', `Isolated cast via ${x.method}: ${x.cast.ok ? 'accepted' : 'rejected'}; shared action allowance ${x.budgetBefore.pool.remaining} → ${x.budgetAfter.pool.remaining}. No official save changes.`));
+        const resolved = inspectResolvedExample(), exact = resolved.active.inspection.find(s => s.stat === 'stat:max-health');
+        example.append(el('p', 'Separate resolved-only diagnostic: already authorized and mitigated amounts supplied by the fixture; actual canonical damage routing. No hit eligibility, mitigation, immunity, automatic triggers or official save changes.'));
+        example.append(el('p', `Exact numeric override: ordinary maximum Health ${exact.capped} → ${exact.final}; ${exact.override.sources.map(r => r.sourceDefinitionId + ' / ' + r.modifierId).join(', ')}. ${exact.rows.filter(r => r.reason === 'overridden').map(r => r.row.modifierId + ' overridden').join(', ')}.`));
+        const activeHealth = resolved.active.snapshot.resources.health, removedHealth = resolved.removed.snapshot.resources.health;
+        example.append(el('p', `Override source removed: Health ${activeHealth.current}/${activeHealth.maximum} → ${removedHealth.current}/${removedHealth.maximum}; no refill. No Spiritual immunity granted by this numeric primitive.`));
+        for (const component of resolved.hit.routing.rows)
+            example.append(el('p', `${component.type} · post-mitigation ${component.mitigatedPoints} · ${component.bypassAegis ? 'Spiritual bypass' : 'Aegis eligible'} · Aegis ${component.beforeAegis} → ${component.afterAegis}; Health ${component.beforeHealth} → ${component.afterHealth}; overkill ${component.overkill}.`));
+        for (const receipt of [resolved.hit, resolved.heal]) {
+            const o = receipt.outcome;
+            example.append(el('p', `${o.id} · ${o.kind} · parent ${o.parentId ?? 'none'} · depth ${receipt.depth} · ${o.sourceDefinitionId} · ${o.sourceId} → ${o.targetId}; ${receipt.resources.map(r => r.resource + ' ' + r.before.current + ' → ' + r.after.current).join('; ')}; overkill ${receipt.overkill}; overheal ${receipt.overheal}.`));
+        }
+        const eventCondition = resolved.events.dispatch.trace.find(r => r.kind === 'rule' && r.decision.stage === 'condition');
+        const chain = resolved.events.events.map(r => r.eventId).join(' → ');
+        const condition = eventCondition?.kind === 'rule' ? eventCondition.decision.detail : '';
+        example.append(el('p', `Explicit events: ${chain}. ${condition} ${resolved.events.dispatch.intents.length} unresolved intent; not applied.`));
+        tracePanel.append(example);
+        button(tracePanel, scenarioOpen ? 'Close draft settlement scenario' : 'Inspect draft settlement scenario', () => { scenarioOpen = !scenarioOpen; draw(); });
+        if (scenarioOpen) {
+            const panel = el('div');
+            panel.append(el('h3', 'Draft settlement scenario'), el('p', 'Uses the selected unsaved rule. Set explicit post-mitigation damage and direct healing test inputs; no hit legality, mitigation, automatic triggers or official save changes. Rule intents are inspected, never automatically settled.'));
+            const set = (key, value) => { scenario = { ...scenario, [key]: value }; draw(); };
+            function scenarioNumber(label, key, min, max) { const i = el('input'); i.type = 'number'; i.min = String(min); i.max = String(max); i.step = '1'; i.value = String(scenario[key]); i.onchange = () => set(key, num(i.value)); field(panel, label, i); }
+            scenarioNumber('Scenario initial Health', 'health', 1, 100);
+            scenarioNumber('Scenario initial Aegis', 'aegis', 0, 20);
+            choice(panel, 'Scenario damage type', DAMAGE_LEAVES, scenario.damageType, v => set('damageType', v));
+            scenarioNumber('Scenario post-mitigation damage', 'damage', 0, 1000000000);
+            scenarioNumber('Scenario resolved healing', 'healing', 0, 1000000000);
+            choice(panel, 'Scenario damage source', ['Spell', 'Attack'], scenario.spell ? 'Spell' : 'Attack', v => set('spell', v === 'Spell'));
+            choice(panel, 'Scenario rule owner', ['Source', 'Target'], scenario.owner === 'source' ? 'Source' : 'Target', v => set('owner', v === 'Source' ? 'source' : 'target'));
+            choice(panel, 'Scenario follow-up', ['Explicit damage-taken', 'None'], scenario.followUp ? 'Explicit damage-taken' : 'None', v => set('followUp', v === 'Explicit damage-taken'));
+            try {
+                const r = previewResolvedDraft(current, scenario);
+                const summary = el('p', `Draft ${current.name} · ${current.source} · ${r.dispatch.usage.events} explicit events · ${r.dispatch.intents.length} unresolved intents · settlement revision ${r.snapshot.revision}.`);
+                panel.append(summary);
+                for (const row of r.events) {
+                    const detail = el('div');
+                    detail.append(el('h4', `${row.eventId} · parent ${row.parentId ?? 'none'}`));
+                    const receipt = row.receipt;
+                    detail.append(el('p', receipt ? `Settled ${receipt.outcome.kind} · ${receipt.outcome.sourceDefinitionId} · receipt parent ${row.receiptParentId ?? 'none'}; ${receipt.resources.map(x => x.resource + ' ' + x.before.current + ' → ' + x.after.current).join('; ')}; overkill ${receipt.overkill}; overheal ${receipt.overheal}.` : 'No settlement for this explicit event.'));
+                    for (const component of receipt?.routing?.rows ?? [])
+                        detail.append(el('p', `${component.type} · ${component.mitigatedPoints} points · ${component.bypassAegis ? 'Spiritual bypass' : 'Aegis eligible'} · Aegis ${component.beforeAegis} → ${component.afterAegis}; Health ${component.beforeHealth} → ${component.afterHealth}.`));
+                    for (const trace of r.dispatch.trace)
+                        if (trace.kind === 'rule' && trace.decision.eventId === row.eventId)
+                            detail.append(el('p', `${trace.decision.ruleId} · priority ${trace.decision.priority} · ${trace.decision.stage} · ${trace.decision.outcome}: ${trace.decision.detail}`));
+                    for (const intent of row.intents)
+                        detail.append(el('p', `Unresolved ${intent.operation.kind} ${intent.operation.amount} · ${intent.sourceDefinitionId} · ${intent.targetId}; not settled.`));
+                    panel.append(detail);
+                }
+                if (r.dispatch.truncated)
+                    panel.append(el('p', 'Decision trace truncated at the shared inspection bound.'));
+            }
+            catch (e) {
+                panel.append(el('p', 'Scenario rejected atomically. No resource changes published. ' + String(e)));
+            }
+            tracePanel.append(panel);
+        }
+        button(form, 'Save rule draft', () => {
+            void (async () => {
+                root.inert = true;
+                try {
+                    docs.forEach(validateDraft);
+                    const rows = await db.write([{ key, expected: revision, payload: JSON.stringify(docs) }]);
+                    revision = rows[0].revision;
+                    message.textContent = 'Saved rule draft · revision ' + revision;
+                }
+                catch (e) {
+                    message.textContent = 'Save failed. ' + String(e);
+                }
+                finally {
+                    root.inert = false;
+                }
+            })();
+        }, !valid);
+        root.replaceChildren(bar, form, test, message, tracePanel);
+    }
+    draw();
+    window.addEventListener('pagehide', e => { if (!e.persisted)
+        db.close(); });
+}
+void start().catch(e => { root.textContent = 'Rule drafts unavailable. ' + String(e); });
+
+return Object.freeze({});
+})();
+void runRuleVerification(document,window,AGA_BUILD,modules,session,indexedDB,loadedScript).catch(e=>bootFailure(document,window,e));}catch(e){bootFailure(document,window,e);}
+})();
+</script></body></html>
