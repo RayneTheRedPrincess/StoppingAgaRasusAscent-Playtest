@@ -1,0 +1,1540 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wZ2NjbQTzoqaiGxYCKCk//8dd8djFV+Uh2IRFqHpyyA='; style-src 'sha256-F271av+IgGQisaGHaNiBZ3v9bUQOvK65lOlN57sjTZs='; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'"><title>Fixture Verification Center</title><style>:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#15151a;color:#f2eadc}*{box-sizing:border-box}body{margin:0 auto;padding:12px;max-width:56rem}header,section,form{background:#222129;border:1px solid #514b48;border-radius:12px;padding:16px;min-width:0}main{display:grid;gap:12px;margin-top:12px}h1,h2,h3,p,dd,small{overflow-wrap:anywhere}h1,h2,h3{line-height:1.25;margin-top:0}.eyebrow{color:#dfb879}label{display:block;margin:10px 0}input,select,button{font:inherit;min-height:44px;max-width:100%;border:1px solid #827461;border-radius:6px;background:#302e35;color:inherit;padding:8px 12px}input,select{width:100%;display:block;margin-top:4px}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button[aria-pressed=true]{border:2px solid #dfb879;background:#3c3328}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f2cc89;outline-offset:2px}.catalog-results{list-style:none;padding:0;display:grid;gap:8px}.catalog-results button{display:block;text-align:left;width:100%;overflow-wrap:anywhere}.catalog-results small{display:block;color:#d3c5ac}.catalog-paging{display:flex;gap:8px;flex-wrap:wrap}dd{margin:0 0 8px 12px}@media(min-width:720px){main{grid-template-columns:1fr 1fr}form{grid-column:2}}
+
+dialog{color:inherit;background:#222129;border:1px solid #827461;width:min(32rem,95vw);max-height:90vh;overflow:auto;padding:0}dialog::backdrop{background:#101014cc}dialog input[type=checkbox]{width:44px}dialog [aria-invalid=true]{border-color:#ff9387}dialog button{margin:4px}
+
+#batch-tools{margin-top:12px} #batch-tools input[type=checkbox]{display:inline-block;width:44px;vertical-align:middle;margin-left:8px} #batch-tools button{margin:4px} #batch-tools [aria-label="Batch preview"]{overflow-wrap:anywhere} #batch-tools select[multiple]{min-height:88px}
+
+#asset-tools{margin-top:12px} #asset-tools canvas{display:block;max-width:100%;height:auto} #asset-tools button{margin:4px} #asset-tools [role="status"]{overflow-wrap:anywhere}
+
+.player-frame{width:100%;height:15rem;background:white;border:1px solid #827461}
+
+.priority-controls{display:flex;flex-wrap:wrap;gap:4px}.priority-controls button{flex:1 1 120px;min-width:44px}.rule-inspection{min-width:0;overflow-wrap:anywhere;padding:12px;border:1px solid #514b48;border-radius:12px}.rule-inspection summary{min-height:44px;cursor:pointer;padding:8px}.rule-inspection details{margin:8px 0;border-bottom:1px solid #514b48}fieldset{min-width:0;max-width:100%}
+
+#report{width:100%;min-height:12rem;font:inherit} [hidden]{display:none!important}
+</style></head><body><header><h1>Fixture Verification Center</h1><p>Tap Run verification once. The actual Studio creates and validates test fixtures, saves them in an isolated database, then reloads automatically. Do not edit while the checks run. Copy the report after completion.</p><p id="status" role="status">Measuring delivery…</p><button id="start" disabled>Run verification</button><button id="restart" disabled>Restart with fresh test data</button><button id="copy">Copy report</button><textarea id="report" aria-label="Verification report" readonly></textarea></header><section id="fixture-tools"></section><script>"use strict";
+const AGA_BUILD={"sourceRevision":"50c8d75cfe4f175501ee3e29e4f0d4eca7cc63e3","compiledSha256":{"packages/content-schema/src/registry.js":"644e7fa6ad55d8333d5662a91933f4cdd2f2c87f6a088d7b64df83bf39d793fc","packages/validation/src/catalog-graph.js":"f9797d7d9a6a09cc5441fec53a2a3e0bf96e590efbef478dfbbf27335d78e206","packages/validation/src/content-diff.js":"2e870713f73056dc64227ca67275b670baf9d31ff2dfeddd32cca5888beab1f3","packages/validation/src/content-revisions.js":"1a8cd428dd5f8000f5a2732c98d9ce887b0d92e6b1e7987abddef3458f4ec5aa","apps/creator-studio/src/catalog-browser.js":"24f9aa1d908541dc6abd97f9aa2f3e7d73706da891555d77355d336337d1cd12","apps/creator-studio/src/schema-form.js":"562a4645eb72935ef8300e415cf18d9a001c51ff4042a6192b0353c24d984469","packages/engine/src/world-graph.js":"f7124955b0243cecadee50f70b85e23ee3fe23ad84bbd749c23130a90889a4b2","packages/contracts/src/statistics.js":"9e94d1efd7ffe18a531f47bc5d83b355a93af7b9cb64c5bba760db74b62dd46b","packages/persistence/src/storage-record.js":"8e50619bc9eb10496abee4de08ced21e4ae2a62bd6b89ff69dd298d8b1a74870","packages/persistence/src/draft-history.js":"53e1f0623f1d1985403dd63303e90f9a4dd5989ce27a4cae744886884df7eb70","apps/creator-studio/src/batch-edit.js":"28dcc1a55f053990bfd311fdd1b2cbe767222347572570f0f3c26a769b910be2","apps/creator-studio/src/persistent-workshop.js":"39d8bdb2e765e085689b39f722a6aa2e4ad3ed022e35ea63e76878cbd6f7c032","apps/creator-studio/src/fixture-workshop.js":"224ed66f994728306d768ec67767e67be389490b5f33f6d9f5bceae991d567e2","apps/creator-studio/src/fixture-panel.js":"267bbc68bf6c8aafcc076cf62bebbf474a25b375acce7ca01cef094104c28a50","packages/persistence/browser/indexeddb.js":"cbe8ab4128988892ee4f4949c0fd618ff4719e94c886b69017a2a909d309043e"},"runnerSha256":"bd4ab60bf1c7e60984f7cee510dce257ccca2853451cceda0db28edda5bc08a6","templateSha256":"59bf3a218302b43e741fdf3b5c74b925af26132075298450134e2f87609ce843","styleSha256":"176ef56aff88806422b1a18768d881677bfd6d440ebcaeb994e94de7bb234d9b","id":"9a4198a14db48567ff10595497eac485eca6b402d0cd6ecec53b5629b53237a4"};
+(()=>{const modules=Object.create(null),loaded=document.currentScript?.textContent;
+modules["packages/content-schema/src/registry.js"]=(()=>{
+const segment = /^[a-z][a-z0-9-]{0,31}$/;
+const idPattern = /^[a-z][a-z0-9-]{0,31}:[a-z][a-z0-9-]{0,31}:[a-z][a-z0-9-]{0,63}$/;
+const fieldName = /^[a-z][a-zA-Z0-9]{0,31}$/;
+const reserved = new Set(['constructor', 'prototype', '__proto__']);
+function isDefinitionId(value) {
+    return typeof value === 'string' && idPattern.test(value);
+}
+function plain(value) {
+    if (!value || typeof value !== 'object' || ![null, Object.prototype].includes(Object.getPrototypeOf(value)))
+        throw new TypeError('Expected plain record');
+    const result = Object.create(null);
+    for (const key of Reflect.ownKeys(value)) {
+        if (typeof key !== 'string' || reserved.has(key))
+            throw new TypeError('Invalid record key');
+        const desc = Object.getOwnPropertyDescriptor(value, key);
+        if (!desc || !('value' in desc) || !desc.enumerable)
+            throw new TypeError('Expected enumerable data property');
+        result[key] = desc.value;
+    }
+    return result;
+}
+function exact(record, keys) {
+    if (Object.keys(record).length !== keys.length || keys.some(k => !Object.hasOwn(record, k)))
+        throw new TypeError('Unexpected or missing field');
+}
+function array(value, max) {
+    if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype || value.length > max || Reflect.ownKeys(value).length !== value.length + 1)
+        throw new TypeError('Invalid array');
+    const result = [];
+    for (let i = 0; i < value.length; i++) {
+        const desc = Object.getOwnPropertyDescriptor(value, String(i));
+        if (!desc || !('value' in desc))
+            throw new TypeError('Invalid array element');
+        result.push(desc.value);
+    }
+    return result;
+}
+function readRule(input) {
+    const r = plain(input);
+    if (typeof r.name !== 'string' || !fieldName.test(r.name) || reserved.has(r.name))
+        throw new TypeError('Invalid field name');
+    if (r.type === 'ref' || r.type === 'refs') {
+        exact(r, ['name', 'type', 'target', 'edge']);
+        if (typeof r.target !== 'string' || !segment.test(r.target) || (r.edge !== 'dependency' && r.edge !== 'link'))
+            throw new TypeError('Invalid reference rule');
+        return Object.freeze({ name: r.name, type: r.type, target: r.target, edge: r.edge });
+    }
+    exact(r, ['name', 'type']);
+    if (r.type !== 'text' && r.type !== 'integer' && r.type !== 'boolean')
+        throw new TypeError('Unknown field type');
+    return Object.freeze({ name: r.name, type: r.type });
+}
+function readSchema(input) {
+    const r = plain(input);
+    exact(r, ['kind', 'version', 'fields']);
+    if (typeof r.kind !== 'string' || !segment.test(r.kind) || typeof r.version !== 'number' || !Number.isSafeInteger(r.version) || r.version < 1)
+        throw new TypeError('Invalid schema identity');
+    const fields = array(r.fields, 64).map(readRule);
+    if (new Set(fields.map(f => f.name)).size !== fields.length)
+        throw new TypeError('Duplicate schema field');
+    return Object.freeze({ kind: r.kind, version: r.version, fields: Object.freeze(fields) });
+}
+function readValue(rule, value) {
+    if (rule.type === 'text' && typeof value === 'string' && value.length <= 4096 && value.trim().length > 0)
+        return value;
+    if (rule.type === 'integer' && typeof value === 'number' && Number.isSafeInteger(value))
+        return value;
+    if (rule.type === 'boolean' && typeof value === 'boolean')
+        return value;
+    if (rule.type === 'ref' || rule.type === 'refs') {
+        const check = (v) => {
+            if (!isDefinitionId(v) || v.split(':')[1] !== rule.target)
+                throw new TypeError('Invalid reference: ' + rule.name);
+            return v;
+        };
+        if (rule.type === 'ref')
+            return check(value);
+        const refs = array(value, 256).map(check);
+        if (new Set(refs).size !== refs.length)
+            throw new TypeError('Duplicate reference: ' + rule.name);
+        return Object.freeze(refs);
+    }
+    throw new TypeError('Invalid field: ' + rule.name);
+}
+/** Schemas are installed by trusted engine modules; content only supplies data. */
+function createSchemaRegistry(inputs) {
+    const schemas = new Map();
+    for (const input of array(inputs, 256)) {
+        const schema = readSchema(input);
+        const key = schema.kind + ':' + schema.version;
+        if (schemas.has(key))
+            throw new TypeError('Duplicate schema: ' + key);
+        schemas.set(key, schema);
+    }
+    for (const schema of schemas.values())
+        for (const rule of schema.fields) {
+            if ((rule.type === 'ref' || rule.type === 'refs') && ![...schemas.values()].some(s => s.kind === rule.target))
+                throw new TypeError('Unknown target kind: ' + rule.target);
+        }
+    function parse(input) {
+        const r = plain(input);
+        exact(r, ['id', 'kind', 'version', 'fields']);
+        if (!isDefinitionId(r.id) || typeof r.kind !== 'string' || r.id.split(':')[1] !== r.kind || typeof r.version !== 'number' || !Number.isSafeInteger(r.version))
+            throw new TypeError('Invalid definition identity');
+        const schema = schemas.get(r.kind + ':' + r.version);
+        if (!schema)
+            throw new TypeError('Unsupported schema version or kind');
+        const values = plain(r.fields);
+        exact(values, schema.fields.map(f => f.name));
+        const fields = Object.create(null);
+        for (const rule of schema.fields)
+            fields[rule.name] = readValue(rule, values[rule.name]);
+        return Object.freeze({ id: r.id, kind: r.kind, version: r.version, fields: Object.freeze(fields) });
+    }
+    function parseCatalog(input) {
+        const seen = new Set();
+        return Object.freeze(array(input, 10000).map(raw => {
+            const def = parse(raw);
+            if (seen.has(def.id))
+                throw new TypeError('Duplicate definition: ' + def.id);
+            seen.add(def.id);
+            return def;
+        }));
+    }
+    return Object.freeze({ parse, parseCatalog, schema: (kind, version) => schemas.get(kind + ':' + version) });
+}
+
+return Object.freeze({isDefinitionId,readValue,createSchemaRegistry});
+})();
+modules["packages/validation/src/catalog-graph.js"]=(()=>{
+const EMPTY = Object.freeze([]);
+const MAX_EDGES = 100000;
+/** Validate a complete catalog; references marked link may form navigation cycles. */
+function analyzeCatalog(registry, input) {
+    const definitions = registry.parseCatalog(input);
+    const ids = new Set(definitions.map(d => d.id));
+    const inbound = new Map();
+    const dependencies = new Map();
+    const issues = [];
+    const edges = [];
+    for (const def of [...definitions].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)) {
+        const schema = registry.schema(def.kind, def.version);
+        if (!schema)
+            throw new TypeError('Schema unavailable');
+        const deps = [];
+        dependencies.set(def.id, deps);
+        for (const rule of schema.fields) {
+            if (rule.type !== 'ref' && rule.type !== 'refs')
+                continue;
+            const value = def.fields[rule.name];
+            const targets = typeof value === 'string' ? [value] : value;
+            if (!Array.isArray(targets))
+                throw new TypeError('Reference value unavailable');
+            for (const to of targets) {
+                if (edges.length >= MAX_EDGES)
+                    throw new RangeError('Catalog edge limit exceeded');
+                const edge = Object.freeze({ from: def.id, to, field: rule.name, mode: rule.edge });
+                edges.push(edge);
+                const incoming = inbound.get(to) ?? [];
+                incoming.push(edge);
+                inbound.set(to, incoming);
+                if (!ids.has(to))
+                    issues.push(Object.freeze({ code: 'missing-reference', edge }));
+                else if (rule.edge === 'dependency')
+                    deps.push(to);
+            }
+        }
+    }
+    // Iterative depth-first traversal avoids overflowing the JavaScript call stack.
+    const finished = new Set();
+    const active = new Map();
+    const stack = [];
+    function push(id) { active.set(id, stack.length); stack.push({ id, next: 0 }); }
+    for (const root of [...ids].sort()) {
+        if (finished.has(root))
+            continue;
+        push(root);
+        while (stack.length) {
+            const frame = stack[stack.length - 1];
+            const next = dependencies.get(frame.id)[frame.next++];
+            if (next === undefined) {
+                active.delete(frame.id);
+                finished.add(frame.id);
+                stack.pop();
+                continue;
+            }
+            const index = active.get(next);
+            if (index !== undefined) {
+                issues.push(Object.freeze({ code: 'dependency-cycle', path: Object.freeze([...stack.slice(index).map(f => f.id), next]) }));
+                // One concrete cycle suffices to reject the catalog. Missing references are all reported.
+                stack.length = 0;
+                break;
+            }
+            if (!finished.has(next))
+                push(next);
+        }
+        if (active.size)
+            break;
+    }
+    for (const list of inbound.values())
+        Object.freeze(list);
+    function referencesTo(id) { return inbound.get(id) ?? EMPTY; }
+    function affectedBy(id) {
+        const seen = new Set([id]);
+        const queue = [id];
+        for (let i = 0; i < queue.length; i++)
+            for (const edge of referencesTo(queue[i])) {
+                if (!seen.has(edge.from)) {
+                    seen.add(edge.from);
+                    queue.push(edge.from);
+                }
+            }
+        return Object.freeze(queue.slice(1).sort());
+    }
+    return Object.freeze({ valid: issues.length === 0, definitions, edges: Object.freeze(edges), issues: Object.freeze(issues), referencesTo, affectedBy });
+}
+
+return Object.freeze({analyzeCatalog});
+})();
+modules["packages/validation/src/content-diff.js"]=(()=>{
+const {analyzeCatalog}=modules["packages/validation/src/catalog-graph.js"];
+function diffCatalog(registry, before, after) {
+    const a = new Map(registry.parseCatalog(before).map(d => [d.id, d]));
+    const b = new Map(registry.parseCatalog(after).map(d => [d.id, d]));
+    const added = [], removed = [], unchanged = [], changed = [];
+    for (const id of [...new Set([...a.keys(), ...b.keys()])].sort()) {
+        const old = a.get(id), next = b.get(id);
+        if (!old) {
+            added.push(id);
+            continue;
+        }
+        if (!next) {
+            removed.push(id);
+            continue;
+        }
+        const fields = [...new Set([...Object.keys(old.fields), ...Object.keys(next.fields)])].sort().filter(k => JSON.stringify(old.fields[k]) !== JSON.stringify(next.fields[k]));
+        if (old.version !== next.version || fields.length)
+            changed.push(Object.freeze({ id, versionChanged: old.version !== next.version, fields: Object.freeze(fields) }));
+        else
+            unchanged.push(id);
+    }
+    return Object.freeze({ added: Object.freeze(added), removed: Object.freeze(removed), changed: Object.freeze(changed), unchanged: Object.freeze(unchanged) });
+}
+function inspect(registry, input, id) {
+    const graph = analyzeCatalog(registry, input);
+    const definition = graph.definitions.find(d => d.id === id);
+    if (!definition)
+        throw new RangeError('Unknown definition');
+    return { definition, direct: graph.referencesTo(id), affected: graph.affectedBy(id) };
+}
+/** Display-name changes preserve identity; no implicit ID remapping. */
+function previewRename(registry, input, id, name) {
+    const { definition, direct, affected } = inspect(registry, input, id);
+    const rule = registry.schema(definition.kind, definition.version)?.fields.find(r => r.name === 'name');
+    if (rule?.type !== 'text')
+        throw new TypeError('Definition has no name field');
+    const next = registry.parse({ ...definition, fields: { ...definition.fields, name } });
+    return Object.freeze({ before: definition, after: next, direct, affected });
+}
+/** Any inbound reference, including a navigation link, prevents retirement. */
+function previewRetire(registry, input, id) {
+    const { definition, direct, affected } = inspect(registry, input, id);
+    return Object.freeze({ definition, direct, affected, allowed: direct.length === 0 });
+}
+
+return Object.freeze({diffCatalog,previewRename,previewRetire});
+})();
+modules["packages/validation/src/content-revisions.js"]=(()=>{
+const {isDefinitionId}=modules["packages/content-schema/src/registry.js"];
+const {analyzeCatalog}=modules["packages/validation/src/catalog-graph.js"];
+const {previewRetire}=modules["packages/validation/src/content-diff.js"];
+const revisionPattern = /^rev-[a-z0-9][a-z0-9-]{0,62}$/;
+function sorted(definitions) {
+    return Object.freeze([...definitions].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+function createPublishedRevision(registry, id, input) {
+    if (typeof id !== 'string' || !revisionPattern.test(id))
+        throw new TypeError('Invalid revision ID');
+    const graph = analyzeCatalog(registry, input);
+    if (!graph.valid)
+        throw new TypeError('Published revision must have valid references');
+    return Object.freeze({ id, definitions: sorted(graph.definitions) });
+}
+/** In-memory draft session. Only explicit, revision-checked edits change the draft. */
+function createDraft(registry, source, restored, reservedIds = []) {
+    const base = createPublishedRevision(registry, source.id, source.definitions);
+    let current = Object.freeze({ baseId: base.id, generation: 0, definitions: base.definitions, archived: Object.freeze([]) });
+    if (restored !== undefined) {
+        if (!restored || typeof restored !== 'object' || ![Object.prototype, null].includes(Object.getPrototypeOf(restored)) || Reflect.ownKeys(restored).length !== 4)
+            throw new TypeError('Invalid draft snapshot');
+        const values = Object.create(null);
+        for (const key of ['baseId', 'generation', 'definitions', 'archived']) {
+            const d = Object.getOwnPropertyDescriptor(restored, key);
+            if (!d || !d.enumerable || !('value' in d))
+                throw new TypeError('Invalid draft snapshot field');
+            values[key] = d.value;
+        }
+        if (values.baseId !== base.id || typeof values.generation !== 'number' || !Number.isSafeInteger(values.generation) || values.generation < 0)
+            throw new TypeError('Invalid draft base or generation');
+        const definitions = registry.parseCatalog(values.definitions), archived = registry.parseCatalog(values.archived);
+        if (definitions.length + archived.length > 10000)
+            throw new RangeError('Draft definition limit');
+        const retired = new Set(archived.map(d => d.id));
+        if (definitions.some(d => retired.has(d.id)))
+            throw new TypeError('Overlapping draft identities');
+        current = Object.freeze({ baseId: base.id, generation: values.generation, definitions: sorted(definitions), archived: sorted(archived) });
+    }
+    // A persistent session may supply validated reservations from its committed history.
+    if (!Array.isArray(reservedIds) || reservedIds.length > 20000 || reservedIds.some(id => !isDefinitionId(id)))
+        throw new TypeError('Invalid reserved identities');
+    const reserved = new Set([...reservedIds, ...[...base.definitions, ...current.definitions, ...current.archived].map(d => d.id)]);
+    let batchHistory = [];
+    function check(expected) {
+        if (expected !== current.generation)
+            throw new RangeError('Stale draft generation');
+        if (expected === Number.MAX_SAFE_INTEGER)
+            throw new RangeError('Draft generation exhausted');
+    }
+    function install(definitions, archived = current.archived) {
+        if (definitions.length + archived.length > 10000)
+            throw new RangeError('Draft definition limit');
+        const next = Object.freeze({ baseId: base.id, generation: current.generation + 1, definitions: sorted(definitions), archived: sorted(archived) });
+        for (const d of [...next.definitions, ...next.archived])
+            reserved.add(d.id);
+        current = next;
+        batchHistory = [];
+        return current;
+    }
+    function upsert(expected, input) {
+        check(expected);
+        const definition = registry.parse(input);
+        if (current.archived.some(d => d.id === definition.id))
+            throw new TypeError('Archived identity requires explicit restore');
+        const byId = new Map(current.definitions.map(d => [d.id, d]));
+        if (!byId.has(definition.id) && reserved.has(definition.id))
+            throw new TypeError('Previously used identity requires explicit restore');
+        byId.set(definition.id, definition);
+        return install(registry.parseCatalog([...byId.values()]));
+    }
+    function upsertMany(expected, input) {
+        check(expected);
+        const edits = registry.parseCatalog(input);
+        if (!edits.length || edits.length > 64)
+            throw new RangeError('Batch must contain 1–64 definitions');
+        const byId = new Map(current.definitions.map(d => [d.id, d]));
+        for (const d of edits) {
+            if (!byId.has(d.id) && reserved.has(d.id))
+                throw new TypeError('Previously used identity requires explicit restore');
+            byId.set(d.id, d);
+        }
+        const candidate = analyzeCatalog(registry, [...byId.values()]);
+        if (!candidate.valid)
+            throw new TypeError('Batch references must be valid');
+        const history = [...batchHistory, current].slice(-16);
+        const next = install(candidate.definitions);
+        batchHistory = history;
+        return next;
+    }
+    function undoBatch(expected) {
+        check(expected);
+        const previous = batchHistory.at(-1);
+        if (!previous)
+            throw new RangeError('No batch to undo');
+        const history = batchHistory.slice(0, -1);
+        const next = install(previous.definitions, previous.archived);
+        batchHistory = history;
+        return next;
+    }
+    function retire(expected, id) {
+        check(expected);
+        const preview = previewRetire(registry, current.definitions, id);
+        if (!preview.allowed)
+            throw new TypeError('Definition is still referenced');
+        return install(current.definitions.filter(d => d.id !== id), [...current.archived, preview.definition]);
+    }
+    function reset(expected) {
+        check(expected);
+        return install(base.definitions, []);
+    }
+    return Object.freeze({ published: () => base, snapshot: () => current, upsert, retire, reset, upsertMany, undoBatch, canUndoBatch: () => batchHistory.length > 0, identityReserved: (id) => reserved.has(id) });
+}
+
+return Object.freeze({createPublishedRevision,createDraft});
+})();
+modules["apps/creator-studio/src/catalog-browser.js"]=(()=>{
+const {createDraft}=modules["packages/validation/src/content-revisions.js"];
+const PAGE_SIZE = 40;
+const displayName = (d) => typeof d.fields.name === 'string' ? d.fields.name : d.id;
+/** Trusted templates supply defaults for installed schemas; ordinary authors only enter a name. */
+function createCatalogBrowser(registry, base, templates, restored, reservedIds = []) {
+    const draft = createDraft(registry, base, restored, reservedIds);
+    const choices = new Map();
+    for (const t of templates) {
+        if (choices.has(t.kind))
+            throw new TypeError('Duplicate creation template');
+        const def = registry.parse({ id: `owner:${t.kind}:template`, kind: t.kind, version: t.version, fields: t.fields });
+        if (typeof def.fields.name !== 'string')
+            throw new TypeError('Creation template needs a name field');
+        choices.set(t.kind, def);
+    }
+    const createKinds = Object.freeze([...choices.keys()].sort());
+    function kinds() { return Object.freeze([...new Set([...createKinds, ...draft.snapshot().definitions.map(d => d.kind)])].sort()); }
+    function search(query = '', kind = '', page = 0) {
+        if (typeof query !== 'string' || query.length > 256 || !Number.isSafeInteger(page) || page < 0 || (kind !== '' && !kinds().includes(kind)))
+            throw new TypeError('Invalid catalog filter');
+        const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+        const matches = draft.snapshot().definitions.filter(d => (!kind || d.kind === kind) && terms.every(t => `${displayName(d)} ${d.id} ${d.kind}`.toLowerCase().includes(t)));
+        const last = Math.max(0, Math.ceil(matches.length / PAGE_SIZE) - 1);
+        const index = Math.min(page, last);
+        return Object.freeze({ items: Object.freeze(matches.slice(index * PAGE_SIZE, (index + 1) * PAGE_SIZE)), total: matches.length, page: index, last });
+    }
+    function select(id) { return draft.snapshot().definitions.find(d => d.id === id); }
+    function planCreate(expected, kind, rawName) {
+        const template = choices.get(kind);
+        if (!template || typeof rawName !== 'string')
+            throw new TypeError('Unsupported creation type');
+        const name = rawName.trim();
+        if (!name || name.length > 120)
+            throw new TypeError('Enter a name from 1 to 120 characters');
+        const before = draft.snapshot();
+        if (expected !== before.generation)
+            throw new RangeError('Stale draft generation');
+        const used = new Set([...before.definitions, ...before.archived].map(d => d.id));
+        const stem = name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        const slug = (/^[a-z]/.test(stem) ? stem : `entry-${stem}`).slice(0, 56).replace(/-+$/, '');
+        let id = `owner:${kind}:${slug}`;
+        for (let n = 2; (used.has(id) || draft.identityReserved(id)); n++)
+            id = `owner:${kind}:${slug}-${n}`;
+        const definition = registry.parse({ id, kind, version: template.version, fields: { ...template.fields, name } });
+        return definition;
+    }
+    function create(expected, kind, rawName) {
+        const definition = planCreate(expected, kind, rawName);
+        draft.upsert(expected, definition);
+        return definition;
+    }
+    return Object.freeze({ kinds, createKinds, search, select, create, planCreate, snapshot: draft.snapshot, published: draft.published, draft, schema: registry.schema });
+}
+/** Native controls, stable-ID selection, text-only rendering and bounded result pages. */
+function mountCatalogBrowser(root, browser, edit, changed, persistCreate) {
+    const doc = root.ownerDocument;
+    function el(tag, text = '') { const e = doc.createElement(tag); e.textContent = text; return e; }
+    function label(text, control) { const e = el('label', text); e.append(control); return e; }
+    function button(text) { const e = el('button', text); e.type = 'button'; return e; }
+    function option(value, text) { const e = el('option', text); e.value = value; return e; }
+    const query = el('input');
+    query.type = 'search';
+    query.maxLength = 256;
+    const kind = el('select');
+    kind.append(option('', 'All types'), ...browser.kinds().map(k => option(k, k)));
+    const clear = button('Clear filters');
+    const count = el('p');
+    count.setAttribute('role', 'status');
+    const results = el('ul');
+    results.className = 'catalog-results';
+    const prev = button('Previous page'), next = button('Next page');
+    const paging = el('div');
+    paging.className = 'catalog-paging';
+    paging.append(prev, next);
+    const detail = el('section');
+    detail.setAttribute('aria-label', 'Selected definition');
+    const createForm = el('form');
+    const createKind = el('select');
+    createKind.append(...browser.createKinds.map(k => option(k, k)));
+    const name = el('input');
+    name.required = true;
+    name.maxLength = 120;
+    const submit = el('button', 'Create in draft');
+    submit.type = 'submit';
+    submit.disabled = browser.createKinds.length === 0;
+    const message = el('p');
+    message.setAttribute('role', 'status');
+    createForm.append(el('h2', 'Create definition'), label('Content type', createKind), label('Display name', name), submit, message);
+    const list = el('section');
+    list.setAttribute('aria-label', 'Catalog browser');
+    list.append(el('h2', 'Content catalog'), label('Search content', query), label('Filter by type', kind), clear, count, results, paging);
+    root.replaceChildren(list, detail, createForm);
+    let page = 0, selected = '';
+    function render() {
+        const view = browser.search(query.value, kind.value, page);
+        page = view.page;
+        count.textContent = `${view.total} definitions · page ${page + 1} of ${view.last + 1}`;
+        prev.disabled = page === 0;
+        next.disabled = page === view.last;
+        results.replaceChildren(...view.items.map(d => {
+            const li = el('li'), b = button(displayName(d));
+            b.setAttribute('aria-pressed', String(d.id === selected));
+            b.append(el('small', `${d.kind} · ${d.id}`));
+            b.addEventListener('click', () => { selected = d.id; renderDetail(); results.querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item === b))); });
+            li.append(b);
+            return li;
+        }));
+        if (!view.total)
+            results.append(el('li', 'No matching definitions'));
+        renderDetail();
+    }
+    function renderDetail() {
+        const d = browser.select(selected);
+        detail.replaceChildren(el('h2', 'Selected definition'));
+        if (!d) {
+            detail.append(el('p', 'Select a definition to inspect it.'));
+            return;
+        }
+        detail.append(el('h3', displayName(d)), el('p', d.id), el('p', `Type: ${d.kind} · Schema ${d.version}`));
+        const dl = el('dl');
+        for (const [key, value] of Object.entries(d.fields)) {
+            dl.append(el('dt', key), el('dd', Array.isArray(value) ? value.join(', ') : String(value)));
+        }
+        detail.append(dl);
+        if (edit) {
+            const open = button('Edit fields');
+            open.addEventListener('click', () => edit(d, render));
+            detail.append(open);
+        }
+    }
+    query.addEventListener('input', () => { page = 0; render(); });
+    kind.addEventListener('change', () => { page = 0; render(); });
+    clear.addEventListener('click', () => { query.value = ''; kind.value = ''; page = 0; render(); });
+    prev.addEventListener('click', () => { if (page > 0) {
+        page--;
+        render();
+    } });
+    next.addEventListener('click', () => { page++; render(); });
+    createForm.addEventListener('submit', event => {
+        event.preventDefault();
+        if (persistCreate) {
+            if (submit.disabled)
+                return;
+            submit.disabled = true;
+            void persistCreate(browser.snapshot().generation, createKind.value, name.value).catch(error => { message.textContent = error instanceof Error ? error.message : 'Creation failed'; }).finally(() => { submit.disabled = false; });
+            return;
+        }
+        try {
+            const d = browser.create(browser.snapshot().generation, createKind.value, name.value);
+            selected = d.id;
+            query.value = '';
+            kind.value = d.kind;
+            const matching = browser.snapshot().definitions.filter(x => x.kind === d.kind);
+            page = Math.floor(matching.findIndex(x => x.id === d.id) / PAGE_SIZE);
+            name.value = '';
+            message.textContent = `Created ${displayName(d)} in the draft.`;
+            render();
+            changed?.();
+        }
+        catch (error) {
+            message.textContent = error instanceof Error ? error.message : 'Creation failed';
+        }
+    });
+    render();
+}
+
+return Object.freeze({PAGE_SIZE,displayName,createCatalogBrowser,mountCatalogBrowser});
+})();
+modules["apps/creator-studio/src/schema-form.js"]=(()=>{
+/// <reference lib="dom" />
+const {readValue}=modules["packages/content-schema/src/registry.js"];
+const {displayName}=modules["apps/creator-studio/src/catalog-browser.js"];
+const help = {
+    text: 'Enter text, up to 4,096 characters. A value is required.',
+    integer: 'Enter a whole number between −9,007,199,254,740,991 and 9,007,199,254,740,991.',
+    boolean: 'Turn this setting on or off.'
+};
+function fieldHint(rule) {
+    if (rule.type === 'ref')
+        return 'Choose one ' + rule.target + ' from the catalog.';
+    if (rule.type === 'refs')
+        return 'Choose up to 256 different ' + rule.target + ' entries. You may leave this empty.';
+    return help[rule.type];
+}
+function mountSchemaForm(doc, entry, catalog, commit, draftOnly = false, contextual) {
+    const generation = catalog.snapshot().generation;
+    const schema = catalog.schema(entry.kind, entry.version);
+    if (!schema)
+        throw Error('Unknown schema version');
+    const dialog = doc.createElement('dialog');
+    const form = doc.createElement('form');
+    const title = doc.createElement('h2');
+    title.textContent = 'Edit ' + displayName(entry);
+    dialog.setAttribute('aria-label', title.textContent);
+    form.append(title);
+    const readers = new Map();
+    const values = Object.create(null);
+    const save = doc.createElement('button'), publish = doc.createElement('button'), cancel = doc.createElement('button');
+    save.textContent = 'Save to draft';
+    publish.textContent = 'Publish test revision';
+    cancel.textContent = 'Cancel';
+    save.type = publish.type = cancel.type = 'button';
+    if (draftOnly)
+        publish.hidden = true;
+    const status = doc.createElement('p');
+    status.setAttribute('role', 'status');
+    let busy = false;
+    for (const rule of schema.fields) {
+        const label = doc.createElement('label');
+        const hint = doc.createElement('small'), error = doc.createElement('p');
+        label.textContent = rule.name.replace(/([a-z])([A-Z])/g, '$1 $2');
+        const initial = entry.fields[rule.name];
+        let control;
+        let read;
+        if (rule.type === 'ref' || rule.type === 'refs') {
+            const select = doc.createElement('select');
+            select.multiple = rule.type === 'refs';
+            for (const target of catalog.snapshot().definitions.filter(d => d.kind === rule.target)) {
+                const option = doc.createElement('option');
+                option.value = target.id;
+                option.textContent = displayName(target) + ' · ' + target.id;
+                option.selected = Array.isArray(initial) ? initial.includes(target.id) : initial === target.id;
+                select.append(option);
+            }
+            const prior = Array.isArray(initial) ? initial : [String(initial)];
+            const present = new Set(Array.from(select.options, o => o.value));
+            for (const id of prior.filter(id => !present.has(id))) {
+                const missing = doc.createElement('option');
+                missing.value = id;
+                missing.textContent = 'Missing entry · ' + id;
+                missing.selected = true;
+                select.append(missing);
+            }
+            if (!select.multiple)
+                select.value = String(initial);
+            control = select;
+            read = () => {
+                const selected = Array.from(select.selectedOptions, o => o.value);
+                if (selected.some(id => !present.has(id)))
+                    throw Error('Choose an existing entry.');
+                if (!select.multiple)
+                    return select.value;
+                return [...prior.filter(id => selected.includes(id)), ...selected.filter(id => !prior.includes(id))];
+            };
+        }
+        else {
+            const input = doc.createElement('input');
+            input.type = rule.type === 'boolean' ? 'checkbox' : 'text';
+            if (rule.type === 'integer')
+                input.inputMode = 'text';
+            input.checked = initial === true;
+            input.value = String(initial);
+            control = input;
+            read = () => {
+                if (rule.type === 'boolean')
+                    return input.checked;
+                if (rule.type === 'integer')
+                    return /^[+-]?\d+$/.test(input.value.trim()) ? Number(input.value) : NaN;
+                return input.value;
+            };
+        }
+        hint.textContent = contextual ? contextual.example(rule) : fieldHint(rule);
+        hint.id = 'hint-' + rule.name;
+        error.id = 'error-' + rule.name;
+        control.setAttribute('aria-describedby', hint.id + ' ' + error.id);
+        control.name = rule.name;
+        readers.set(rule.name, () => {
+            try {
+                const value = readValue(rule, read());
+                contextual?.validate?.(rule, value);
+                error.textContent = '';
+                control.setAttribute('aria-invalid', 'false');
+                return value;
+            }
+            catch {
+                error.textContent = 'Please check this field. ' + hint.textContent;
+                control.setAttribute('aria-invalid', 'true');
+                throw Error('Invalid field');
+            }
+        });
+        label.append(control);
+        form.append(label, hint, error);
+    }
+    function validate() {
+        let valid = true;
+        for (const [name, read] of readers) {
+            try {
+                values[name] = read();
+            }
+            catch {
+                valid = false;
+            }
+        }
+        save.disabled = publish.disabled = busy || !valid;
+        return valid;
+    }
+    async function apply(asRevision) {
+        if (busy || !validate())
+            return;
+        busy = true;
+        validate();
+        const fieldset = form.querySelectorAll('input,select,button');
+        fieldset.forEach(c => c.setAttribute('disabled', ''));
+        try {
+            await commit(generation, { ...values }, asRevision);
+            dialog.close();
+        }
+        catch (error) {
+            status.textContent = error instanceof Error ? error.message : 'Could not apply these fields.';
+        }
+        finally {
+            busy = false;
+            fieldset.forEach(c => c.removeAttribute('disabled'));
+            validate();
+        }
+    }
+    form.addEventListener('input', validate);
+    form.addEventListener('change', validate);
+    form.addEventListener('submit', e => { e.preventDefault(); void apply(false); });
+    save.onclick = () => void apply(false);
+    publish.onclick = () => void apply(true);
+    cancel.onclick = () => dialog.close();
+    dialog.addEventListener('cancel', e => { if (busy)
+        e.preventDefault(); });
+    dialog.addEventListener('close', () => dialog.remove());
+    form.append(save, publish, cancel, status);
+    dialog.append(form);
+    doc.body.append(dialog);
+    validate();
+    dialog.showModal();
+}
+
+return Object.freeze({fieldHint,mountSchemaForm});
+})();
+modules["packages/engine/src/world-graph.js"]=(()=>{
+const {createSchemaRegistry}=modules["packages/content-schema/src/registry.js"];
+const {createPublishedRevision}=modules["packages/validation/src/content-revisions.js"];
+const name = { name: 'name', type: 'text' };
+const region = { name: 'region', type: 'ref', target: 'region', edge: 'dependency' };
+const subregion = { name: 'subregion', type: 'refs', target: 'subregion', edge: 'dependency' };
+const registry = createSchemaRegistry([
+    { kind: 'region', version: 1, fields: [name] },
+    { kind: 'subregion', version: 1, fields: [name, region] },
+    { kind: 'floor', version: 1, fields: [name, region, subregion, { name: 'ordinal', type: 'integer' }] },
+    { kind: 'node', version: 1, fields: [name, region, subregion,
+            { name: 'floor', type: 'refs', target: 'floor', edge: 'dependency' },
+            { name: 'connections', type: 'refs', target: 'node', edge: 'link' }] }
+]);
+const WORLD_SCHEMAS = Object.freeze(['region', 'subregion', 'floor', 'node'].map(kind => registry.schema(kind, 1)));
+function optional(definition, field) {
+    const value = definition.fields[field];
+    if (value.length > 1)
+        throw TypeError('Only one ' + field + ' allowed on ' + definition.id);
+    return value[0] ?? null;
+}
+/** Compile the world projection of an immutable, already loaded content revision. */
+function compileWorldGraph(revision) {
+    const world = revision.definitions.filter(d => WORLD_SCHEMAS.some(s => s.kind === d.kind));
+    const graph = createPublishedRevision(registry, revision.id, world);
+    const definitions = new Map(graph.definitions.map(d => [d.id, d]));
+    const ordinals = new Map();
+    const positions = new Map();
+    for (const entry of graph.definitions) {
+        if (entry.kind !== 'floor' && entry.kind !== 'node')
+            continue;
+        const regionId = entry.fields.region;
+        const sub = optional(entry, 'subregion');
+        if (sub && definitions.get(sub).fields.region !== regionId)
+            throw TypeError('Subregion belongs to a different region: ' + entry.id);
+        if (entry.kind === 'floor') {
+            const scope = sub ?? regionId;
+            const used = ordinals.get(scope) ?? new Set();
+            const ordinal = entry.fields.ordinal;
+            if (used.has(ordinal))
+                throw TypeError('Duplicate floor ordinal in ' + scope);
+            used.add(ordinal);
+            ordinals.set(scope, used);
+            continue;
+        }
+        const floorId = optional(entry, 'floor');
+        const floor = floorId ? definitions.get(floorId) : null;
+        if (floor && (floor.fields.region !== regionId || (optional(floor, 'subregion') !== null && optional(floor, 'subregion') !== sub))) {
+            throw TypeError('Floor outside node scope: ' + entry.id);
+        }
+        positions.set(entry.id, Object.freeze({ revision: graph.id, node: entry.id, region: regionId, subregion: sub,
+            floor: floorId, ordinal: floor ? floor.fields.ordinal : null }));
+    }
+    function locate(node) {
+        const result = positions.get(node);
+        if (!result)
+            throw TypeError('Unknown world node');
+        return result;
+    }
+    function resume(input) {
+        if (!input || typeof input !== 'object' || ![null, Object.prototype].includes(Object.getPrototypeOf(input)))
+            throw TypeError('Invalid world position');
+        const descriptors = Object.getOwnPropertyDescriptors(input);
+        const node = descriptors.node?.value;
+        if (typeof node !== 'string')
+            throw TypeError('Missing world node');
+        const actual = locate(node);
+        if (Reflect.ownKeys(input).length !== Object.keys(actual).length || Object.entries(actual).some(([key, value]) => descriptors[key]?.value !== value)) {
+            throw TypeError('World position differs from pinned revision');
+        }
+        return actual;
+    }
+    function connections(node) {
+        locate(node);
+        return definitions.get(node).fields.connections;
+    }
+    function follow(from, to) {
+        const current = resume(from);
+        if (!connections(current.node).includes(to))
+            throw TypeError('No directed connection');
+        return locate(to);
+    }
+    return Object.freeze({ locate, resume, connections, follow });
+}
+
+return Object.freeze({WORLD_SCHEMAS,compileWorldGraph});
+})();
+modules["packages/contracts/src/statistics.js"]=(()=>{
+const STAT_MAX = 1_000_000_000;
+const BASIS_POINTS = 10_000;
+const ATTRIBUTE_IDS = Object.freeze(['might', 'finesse', 'constitution', 'intellect', 'spirit', 'presence']);
+function spec(unit, min, max = STAT_MAX) {
+    return Object.freeze({ unit, min, max });
+}
+const BASE_STATS = Object.freeze({
+    'stat:max-health': spec('points', 1),
+    'stat:max-mana': spec('points', 0),
+    'stat:max-aegis': spec('points', 0),
+    'stat:accuracy': spec('rating', 0),
+    'stat:armour': spec('rating', 0),
+    'stat:evasion': spec('rating', 0),
+    'stat:attack-speed': spec('modifier-bps', -9000, 90000),
+    'stat:cast-speed': spec('modifier-bps', -9000, 90000),
+    'stat:action-speed': spec('modifier-bps', -9000, 90000),
+    'stat:cooldown-recovery-rate': spec('modifier-bps', -9000, 90000),
+    'stat:critical-chance': spec('fraction-bps', 0, BASIS_POINTS),
+    'stat:critical-multiplier': spec('multiplier-bps', 0),
+    'stat:attack-dodge': spec('fraction-bps', 0, BASIS_POINTS),
+    'stat:spell-dodge': spec('fraction-bps', 0, BASIS_POINTS),
+    'stat:attack-block': spec('fraction-bps', 0, BASIS_POINTS),
+    'stat:spell-block': spec('fraction-bps', 0, BASIS_POINTS),
+    'stat:spell-suppression-chance': spec('fraction-bps', 0, BASIS_POINTS),
+    'stat:spell-suppression-effectiveness': spec('fraction-bps', 0, BASIS_POINTS),
+});
+function fields(input, keys) {
+    if (input === null || typeof input !== 'object' || ![null, Object.prototype].includes(Object.getPrototypeOf(input)) || Reflect.ownKeys(input).length !== keys.length)
+        throw new TypeError('Invalid statistic record');
+    const result = Object.create(null);
+    for (const key of keys) {
+        const d = Object.getOwnPropertyDescriptor(input, key);
+        if (!d || !d.enumerable || !('value' in d))
+            throw new TypeError('Invalid statistic field: ' + key);
+        result[key] = d.value;
+    }
+    return result;
+}
+function bounded(value, min, max) {
+    if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < min || value > max)
+        throw new RangeError('Statistic outside integer bounds');
+    return value === 0 ? 0 : value;
+}
+/** All six attributes are independent, required and unscaled. */
+function readAttributes(input) {
+    const r = fields(input, ATTRIBUTE_IDS);
+    const values = Object.fromEntries(ATTRIBUTE_IDS.map(id => [id, bounded(r[id], 0, STAT_MAX)]));
+    return Object.freeze(values);
+}
+function readStat(id, input) {
+    if (typeof id !== 'string' || !Object.hasOwn(BASE_STATS, id))
+        throw new TypeError('Unknown statistic');
+    const key = id, meta = BASE_STATS[key];
+    const r = fields(input, ['unit', 'value']);
+    if (r.unit !== meta.unit)
+        throw new TypeError('Incorrect native statistic unit');
+    return Object.freeze({ id: key, unit: meta.unit, value: bounded(r.value, meta.min, meta.max) });
+}
+/** Explicit adapter for exact D023 literals. Bps means raw value / 10000, not an applied modifier. */
+function statExpressionLiteral(input) {
+    const stat = readStat(input.id, { unit: input.unit, value: input.value });
+    if (stat.unit === 'rating')
+        throw new TypeError('Rating has no expression-unit adapter yet');
+    if (stat.unit === 'points')
+        return Object.freeze({ kind: 'literal', unit: 'points', value: String(stat.value) });
+    const n = Math.abs(stat.value);
+    const fraction = String(n % BASIS_POINTS).padStart(4, '0').replace(/0+$/, '');
+    const value = (stat.value < 0 ? '-' : '') + String(Math.floor(n / BASIS_POINTS)) + (fraction ? '.' + fraction : '');
+    return Object.freeze({ kind: 'literal', unit: 'scalar', value });
+}
+
+return Object.freeze({STAT_MAX,BASIS_POINTS,ATTRIBUTE_IDS,BASE_STATS,readAttributes,readStat,statExpressionLiteral});
+})();
+modules["packages/persistence/src/storage-record.js"]=(()=>{
+function fields(value, names) {
+    if (!value || typeof value !== 'object' || ![Object.prototype, null].includes(Object.getPrototypeOf(value)) || Reflect.ownKeys(value).length !== names.length)
+        throw new TypeError('Invalid storage record');
+    const out = Object.create(null);
+    for (const name of names) {
+        const d = Object.getOwnPropertyDescriptor(value, name);
+        if (!d || !d.enumerable || !('value' in d))
+            throw new TypeError('Invalid storage field: ' + name);
+        out[name] = d.value;
+    }
+    return out;
+}
+function storageKey(value) {
+    if (typeof value !== 'string' || !/^(profile|draft|lab|content):[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(value) || value !== value.trim())
+        throw new TypeError('Invalid storage key');
+    return value;
+}
+function revision(value) {
+    if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0)
+        throw new TypeError('Invalid storage revision');
+    return value === 0 ? 0 : value;
+}
+function payload(value) {
+    if (typeof value !== 'string' || value.length > 1048576)
+        throw new TypeError('Invalid storage payload size');
+    JSON.parse(value); // opaque JSON; caller validates domain schema before use
+    return value;
+}
+function readStorageRecord(value) {
+    if (value === undefined)
+        return null;
+    const r = fields(value, ['version', 'revision', 'payload']);
+    if (r.version !== 1)
+        throw new TypeError('Unsupported storage record version');
+    return Object.freeze({ version: 1, revision: revision(r.revision), payload: payload(r.payload) });
+}
+function prepareStorageWrites(input) {
+    if (!Array.isArray(input) || Object.getPrototypeOf(input) !== Array.prototype || input.length < 1 || input.length > 32 || Reflect.ownKeys(input).length !== input.length + 1)
+        throw new TypeError('Invalid storage batch');
+    const keys = new Set(), writes = [];
+    for (let i = 0; i < input.length; i++) {
+        const d = Object.getOwnPropertyDescriptor(input, String(i));
+        if (!d || !d.enumerable || !('value' in d))
+            throw new TypeError('Invalid storage write');
+        const r = fields(d.value, ['key', 'expected', 'payload']);
+        const key = storageKey(r.key), expected = r.expected === null ? null : revision(r.expected);
+        if (keys.has(key))
+            throw new TypeError('Duplicate storage key');
+        keys.add(key);
+        writes.push(Object.freeze({ key, expected, payload: payload(r.payload) }));
+    }
+    return Object.freeze(writes);
+}
+function nextStorageRecord(current, write) {
+    if ((current?.revision ?? null) !== write.expected)
+        throw new RangeError('Stale storage revision');
+    if (current?.revision === Number.MAX_SAFE_INTEGER)
+        throw new RangeError('Storage revision exhausted');
+    return Object.freeze({ version: 1, revision: current === null ? 0 : current.revision + 1, payload: write.payload });
+}
+
+return Object.freeze({storageKey,readStorageRecord,prepareStorageWrites,nextStorageRecord});
+})();
+modules["packages/persistence/src/draft-history.js"]=(()=>{
+const {isDefinitionId}=modules["packages/content-schema/src/registry.js"];
+const {createDraft, createPublishedRevision}=modules["packages/validation/src/content-revisions.js"];
+const {readStorageRecord, prepareStorageWrites}=modules["packages/persistence/src/storage-record.js"];
+const LIMIT = 16, RESERVATIONS = 20000;
+/** Commit each accepted edit and its complete history in one revision-checked transaction. */
+function createDraftHistory(port, registry, source, id) {
+    if (typeof id !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(id) || id !== id.trim())
+        throw new TypeError('Invalid draft ID');
+    const key = 'draft:history.' + id;
+    const base = createPublishedRevision(registry, source.id, source.definitions), baseText = JSON.stringify(base);
+    function restore(value) { return createDraft(registry, base, value).snapshot(); }
+    function cleanName(name) { if (typeof name !== 'string' || name !== name.trim() || !name || name.length > 120)
+        throw new TypeError('Invalid template name'); return name; }
+    function templates(input) {
+        if (!Array.isArray(input) || input.length > 64)
+            throw new TypeError('Invalid templates');
+        const names = new Set();
+        return Object.freeze(input.map(t => { if (!t || Object.keys(t).length !== 2)
+            throw new TypeError('Invalid template'); const name = cleanName(t.name); if (names.has(name))
+            throw new TypeError('Duplicate template'); names.add(name); const definitions = registry.parseCatalog(t.definitions); if (!definitions.length || definitions.length > 64)
+            throw new RangeError('Invalid template size'); return Object.freeze({ name, definitions }); }));
+    }
+    function frame(snapshot, ts) { return Object.freeze({ snapshot, templates: ts }); }
+    function restoreFrame(input) { if (!input || Object.keys(input).length !== 2)
+        throw new TypeError('Invalid history frame'); return frame(restore(input.snapshot), templates(input.templates)); }
+    function known(frames) { return [...new Set([...base.definitions.map(d => d.id), ...frames.flatMap(f => [...f.snapshot.definitions, ...f.snapshot.archived].map(d => d.id))])].sort(); }
+    function state(revision, current, undo, redo, reserved) {
+        return Object.freeze({ revision, current: current.snapshot, templates: current.templates, undo: Object.freeze(undo.map(f => f.snapshot)), redo: Object.freeze(redo.map(f => f.snapshot)), undoFrames: Object.freeze([...undo]), redoFrames: Object.freeze([...redo]), reserved: Object.freeze([...reserved]) });
+    }
+    async function load() {
+        const raw = await port.read(key), record = raw === null ? null : readStorageRecord(raw);
+        if (record === null) {
+            const current = frame(createDraft(registry, base).snapshot(), templates([]));
+            return state(null, current, [], [], known([current]));
+        }
+        const r = JSON.parse(record.payload);
+        if (!r || typeof r !== 'object' || Array.isArray(r) || r.base !== baseText || !Array.isArray(r.undo) || !Array.isArray(r.redo) || r.undo.length + r.redo.length > LIMIT)
+            throw new TypeError('Invalid draft history or base');
+        let current, undo, redo, reserved;
+        if (r.version === 1 && Object.keys(r).length === 5) {
+            const old = (s) => frame(restore(s), templates([]));
+            current = old(r.current);
+            undo = r.undo.map(old);
+            redo = r.redo.map(old);
+            reserved = known([current, ...undo, ...redo]);
+        }
+        else if (r.version === 2 && Object.keys(r).length === 7) {
+            current = frame(restore(r.current), templates(r.templates));
+            undo = r.undo.map(restoreFrame);
+            redo = r.redo.map(restoreFrame);
+            if (!Array.isArray(r.reserved) || r.reserved.length > RESERVATIONS || !r.reserved.every(isDefinitionId) || new Set(r.reserved).size !== r.reserved.length)
+                throw new TypeError('Invalid reserved identities');
+            reserved = [...r.reserved].sort();
+            const set = new Set(reserved);
+            if (known([current, ...undo, ...redo]).some(id => !set.has(id)))
+                throw new TypeError('Missing reserved identity');
+        }
+        else
+            throw new TypeError('Invalid draft history version');
+        if (current.snapshot.generation !== record.revision + 1 || [...undo, ...redo].some(f => f.snapshot.generation >= current.snapshot.generation))
+            throw new TypeError('Invalid draft history generation');
+        return state(record.revision, current, undo, redo, reserved);
+    }
+    async function apply(expected, edit) {
+        const before = await load();
+        if (expected !== before.revision)
+            throw new RangeError('Stale draft revision');
+        const generation = before.current.generation;
+        if (generation >= Number.MAX_SAFE_INTEGER)
+            throw new RangeError('Draft generation exhausted');
+        const draft = createDraft(registry, base, before.current, before.reserved), prior = frame(before.current, before.templates);
+        let current, undo = [...before.undoFrames], redo = [...before.redoFrames];
+        switch (edit.kind) {
+            case 'undo':
+            case 'redo': {
+                const stack = edit.kind === 'undo' ? undo : redo, other = edit.kind === 'undo' ? redo : undo, previous = stack.pop();
+                if (!previous)
+                    throw new RangeError('No ' + edit.kind);
+                other.push(prior);
+                current = frame(restore({ ...previous.snapshot, generation: generation + 1 }), previous.templates);
+                break;
+            }
+            case 'upsert':
+            case 'batch':
+            case 'retire':
+            case 'reset':
+            case 'template': {
+                let snapshot, ts = before.templates;
+                if (edit.kind === 'template') {
+                    const name = cleanName(edit.name);
+                    if (!Array.isArray(edit.ids) || !edit.ids.length || edit.ids.length > 64 || new Set(edit.ids).size !== edit.ids.length)
+                        throw new TypeError('Invalid template selection');
+                    const byId = new Map(before.current.definitions.map(d => [d.id, d]));
+                    const definitions = [...edit.ids].sort().map(id => { const d = byId.get(id); if (!d)
+                        throw new TypeError('Unknown definition'); return d; });
+                    ts = templates([...ts, { name, definitions }]);
+                    snapshot = restore({ ...before.current, generation: generation + 1 });
+                }
+                else
+                    snapshot = edit.kind === 'upsert' ? draft.upsert(generation, edit.definition) : edit.kind === 'batch' ? draft.upsertMany(generation, edit.definitions) : edit.kind === 'retire' ? draft.retire(generation, edit.id) : draft.reset(generation);
+                current = frame(snapshot, ts);
+                undo = [...undo, prior].slice(-LIMIT);
+                redo = [];
+                break;
+            }
+            default: throw new TypeError('Unknown draft edit');
+        }
+        const reserved = [...new Set([...before.reserved, ...known([current, ...undo, ...redo])])].sort();
+        if (reserved.length > RESERVATIONS)
+            throw new RangeError('Reserved identity limit');
+        const payload = JSON.stringify({ version: 2, base: baseText, current: current.snapshot, templates: current.templates, undo, redo, reserved });
+        const records = await port.write(prepareStorageWrites([{ key, expected, payload }]));
+        return state(records[0].revision, current, undo, redo, reserved);
+    }
+    return Object.freeze({ load, apply });
+}
+
+return Object.freeze({createDraftHistory});
+})();
+modules["apps/creator-studio/src/batch-edit.js"]=(()=>{
+const {readValue}=modules["packages/content-schema/src/registry.js"];
+const {analyzeCatalog}=modules["packages/validation/src/catalog-graph.js"];
+const LIMIT = 64;
+const label = (d) => typeof d.fields.name === 'string' ? d.fields.name : d.id;
+const cleanName = (name) => {
+    if (typeof name !== 'string' || !name.trim() || name.trim().length > 120)
+        throw new TypeError('Enter a name of 1–120 characters');
+    return name.trim();
+};
+const slug = (name) => {
+    const text = name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return (/^[a-z]/.test(text) ? text : 'entry-' + text).slice(0, 56).replace(/-+$/, '');
+};
+/** One editor session; plans are immutable, issued by this instance and generation checked. */
+function createBatchEditor(registry, catalog, restored = []) {
+    const templates = new Map();
+    for (const t of restored) {
+        const name = cleanName(t.name);
+        if (templates.has(name) || templates.size >= LIMIT)
+            throw new TypeError('Invalid restored template');
+        const defs = registry.parseCatalog(t.definitions);
+        if (!defs.length || defs.length > LIMIT)
+            throw new RangeError('Invalid restored template size');
+        templates.set(name, defs);
+    }
+    function selected(ids) {
+        if (!Array.isArray(ids) || ids.length < 1 || ids.length > LIMIT || new Set(ids).size !== ids.length)
+            throw new RangeError('Select 1–64 distinct definitions');
+        return Object.freeze([...ids].sort().map(id => {
+            const d = catalog.select(id);
+            if (!d)
+                throw new TypeError('Unknown definition: ' + id);
+            return d;
+        }));
+    }
+    function capture(name, ids) {
+        name = cleanName(name);
+        if (templates.has(name) || templates.size >= LIMIT)
+            throw new TypeError('Template name exists or limit reached');
+        templates.set(name, selected(ids));
+        return name;
+    }
+    let pending = null;
+    function plan(changes) {
+        const before = catalog.snapshot();
+        const byId = new Map(before.definitions.map(d => [d.id, d]));
+        const rows = changes.map(d => Object.freeze({ before: byId.get(d.id) ?? null, after: d }));
+        for (const d of changes)
+            byId.set(d.id, d);
+        if (byId.size + before.archived.length > 10000)
+            throw new RangeError('Draft definition limit');
+        const graph = analyzeCatalog(registry, [...byId.values()]);
+        pending = Object.freeze({ generation: before.generation, changes: Object.freeze(rows), valid: graph.valid, issues: Object.freeze(graph.issues.map(i => i.code === 'missing-reference' ? `${i.edge.from} · ${i.edge.field}: missing ${i.edge.to}` : 'Dependency cycle: ' + i.path.join(' → '))) });
+        return pending;
+    }
+    function duplicateDefinitions(defs, suffix) {
+        suffix = cleanName(suffix);
+        const mapped = new Map(), used = new Set();
+        const names = new Map();
+        for (const d of defs) {
+            const name = cleanName(label(d).slice(0, Math.max(0, 119 - suffix.length)) + ' ' + suffix);
+            names.set(d.id, name);
+            const stem = slug(name);
+            let id = `owner:${d.kind}:${stem}`;
+            for (let n = 2; used.has(id) || catalog.draft.identityReserved(id); n++)
+                id = `owner:${d.kind}:${stem}-${n}`;
+            used.add(id);
+            mapped.set(d.id, id);
+        }
+        return plan(defs.map(d => {
+            const fields = { ...d.fields };
+            const schema = registry.schema(d.kind, d.version);
+            for (const rule of schema.fields) {
+                if (rule.type === 'ref') {
+                    const old = fields[rule.name];
+                    fields[rule.name] = mapped.get(old) ?? old;
+                }
+                if (rule.type === 'refs')
+                    fields[rule.name] = fields[rule.name].map(id => mapped.get(id) ?? id);
+                if (rule.name === 'name' && rule.type === 'text')
+                    fields.name = names.get(d.id);
+            }
+            return registry.parse({ ...d, id: mapped.get(d.id), fields });
+        }));
+    }
+    function duplicate(ids, suffix = 'Copy') { pending = null; return duplicateDefinitions(selected(ids), suffix); }
+    function instantiate(name, suffix = 'Copy') { pending = null; const defs = templates.get(name); if (!defs)
+        throw new TypeError('Unknown template'); return duplicateDefinitions(defs, suffix); }
+    function commonFields(ids) {
+        const defs = selected(ids), first = defs[0];
+        if (defs.some(d => d.kind !== first.kind || d.version !== first.version))
+            return Object.freeze([]);
+        return registry.schema(first.kind, first.version).fields;
+    }
+    function bulk(ids, field, value) {
+        pending = null;
+        const rule = commonFields(ids).find(r => r.name === field);
+        if (!rule)
+            throw new TypeError('Select definitions with the same schema and a valid field');
+        const parsed = readValue(rule, value);
+        return plan(selected(ids).map(d => registry.parse({ ...d, fields: { ...d.fields, [field]: parsed } })));
+    }
+    function validatedChanges(preview) {
+        if (!pending || preview !== pending || !preview.valid || preview.generation !== catalog.snapshot().generation)
+            throw new TypeError('Stale or invalid preview; create a valid current preview first');
+        return preview.changes.map(c => c.after);
+    }
+    function apply(preview) {
+        validatedChanges(preview);
+        const next = catalog.draft.upsertMany(preview.generation, preview.changes.map(c => c.after));
+        pending = null;
+        return next;
+    }
+    function undo() { pending = null; return catalog.draft.undoBatch(catalog.snapshot().generation); }
+    return Object.freeze({ capture, validatedChanges, templateNames: () => Object.freeze([...templates.keys()].sort()), duplicate, instantiate, commonFields, bulk, apply, undo, cancel: () => { pending = null; }, canUndo: catalog.draft.canUndoBatch });
+}
+
+return Object.freeze({createBatchEditor});
+})();
+modules["apps/creator-studio/src/persistent-workshop.js"]=(()=>{
+const {createDraftHistory}=modules["packages/persistence/src/draft-history.js"];
+const {createCatalogBrowser}=modules["apps/creator-studio/src/catalog-browser.js"];
+const {createBatchEditor}=modules["apps/creator-studio/src/batch-edit.js"];
+/** Every visible edit starts from a committed snapshot; plans never mutate that snapshot. */
+async function openPersistentWorkshop(port, registry, base, templates, id) {
+    const history = createDraftHistory(port, registry, base, id);
+    let state = await history.load(), busy = false;
+    function makeView() { const catalog = createCatalogBrowser(registry, base, templates, state.current, state.reserved); return Object.freeze({ catalog, editor: createBatchEditor(registry, catalog, state.templates), revision: state.revision, canUndo: state.undo.length > 0, canRedo: state.redo.length > 0 }); }
+    let view = makeView();
+    async function commit(expected, edit) {
+        if (busy)
+            throw Error('An autosave is already in progress.');
+        if (expected !== view)
+            throw Error('This draft changed. Reopen the editor.');
+        busy = true;
+        try {
+            const saved = await history.apply(state.revision, edit);
+            state = saved;
+            view = makeView();
+            return view;
+        }
+        finally {
+            busy = false;
+        }
+    }
+    async function create(expected, generation, kind, name) { const definition = expected.catalog.planCreate(generation, kind, name); return commit(expected, { kind: 'upsert', definition }); }
+    async function edit(expected, generation, entry, fields) { if (generation !== expected.catalog.snapshot().generation || expected.catalog.select(entry.id) !== entry)
+        throw Error('Stale definition'); return commit(expected, { kind: 'upsert', definition: { ...entry, fields } }); }
+    async function apply(expected, plan) { const definitions = expected.editor.validatedChanges(plan); return commit(expected, { kind: 'batch', definitions }); }
+    async function capture(expected, name, ids) { return commit(expected, { kind: 'template', name, ids }); }
+    async function undo(expected) { return commit(expected, { kind: 'undo' }); }
+    async function redo(expected) { return commit(expected, { kind: 'redo' }); }
+    async function reload() { if (busy)
+        throw Error('An autosave is already in progress.'); busy = true; try {
+        state = await history.load();
+        view = makeView();
+        return view;
+    }
+    finally {
+        busy = false;
+    } }
+    return Object.freeze({ view: () => view, create, edit, apply, capture, undo, redo, reload });
+}
+
+return Object.freeze({openPersistentWorkshop});
+})();
+modules["apps/creator-studio/src/fixture-workshop.js"]=(()=>{
+const {createSchemaRegistry}=modules["packages/content-schema/src/registry.js"];
+const {WORLD_SCHEMAS}=modules["packages/engine/src/world-graph.js"];
+const {readStat}=modules["packages/contracts/src/statistics.js"];
+const {createPublishedRevision}=modules["packages/validation/src/content-revisions.js"];
+const {openPersistentWorkshop}=modules["apps/creator-studio/src/persistent-workshop.js"];
+// Minimal fixture catalog only; production characters and encounter authorization are later gates.
+const name = { name: 'name', type: 'text' };
+const region = { name: 'region', type: 'ref', target: 'region', edge: 'dependency' };
+const actorSchemas = ['character', 'enemy'].map(kind => ({ kind, version: 1, fields: [name, region, { name: 'maxHealth', type: 'integer' }] }));
+const FIXTURE_SCHEMAS = Object.freeze([WORLD_SCHEMAS.find(s => s.kind === 'region'), ...actorSchemas]);
+const fixtureRegistry = createSchemaRegistry(FIXTURE_SCHEMAS);
+const FIXTURE_DB = 'aga-studio-minimal-fixtures-v1';
+const FIXTURE_DRAFT = 'minimal-fixtures';
+const seed = 'fixture:region:example';
+const fixtureBase = createPublishedRevision(fixtureRegistry, 'rev-minimal-fixtures', [
+    { id: seed, kind: 'region', version: 1, fields: { name: 'Example region' } }
+]);
+const fixtureTemplates = Object.freeze([
+    { kind: 'region', version: 1, fields: { name: 'New region' } },
+    { kind: 'character', version: 1, fields: { name: 'New character', region: seed, maxHealth: 100 } },
+    { kind: 'enemy', version: 1, fields: { name: 'New enemy', region: seed, maxHealth: 30 } }
+].map(t => { const d = fixtureRegistry.parse({ id: 'fixture:' + t.kind + ':template', ...t }); return Object.freeze({ kind: d.kind, version: d.version, fields: d.fields }); }));
+const FIXTURE_HELP = Object.freeze({
+    'create.kind': 'Example: choose Region, then Character and Enemy. Each creates a separate stable definition. This is a fixture workspace, not a live character or an enemy spawn.',
+    'create.name': 'Example: Training Hall, Mira, Amber Sentinel. Enter 1–120 nonblank characters. Repeating a name creates a new stable ID; edit the existing definition instead if you intended to rename it.',
+    'catalog.search': 'Example: search Training to find Training Hall by name, kind or ID. Search does not change any draft data.',
+    'catalog.filter': 'Example: choose Enemy to show only enemy definitions. All types restores the complete catalog.',
+    'region.name': 'Example: Training Hall. A nonblank name of up to 120 characters; changing it does not change the stable ID or break actor references.',
+    'character.name': 'Example: Mira. A nonblank name of up to 120 characters. This labels a character fixture, not a player account.',
+    'enemy.name': 'Example: Amber Sentinel. A nonblank name of up to 120 characters. Renaming does not spawn an enemy.',
+    'character.region': 'Example: select Training Hall after creating that region. Only an existing region is valid; the initial Example region is a safe template reference. No movement or travel occurs.',
+    'enemy.region': 'Example: select the same Training Hall as the character. A missing region or another content kind is rejected; this is a reference, not an encounter spawn.',
+    'character.maxHealth': 'Example: 100 Health points, the illustrative template value. Whole points from 1 to 1,000,000,000; 0, fractions and negatives are invalid. This is maximum Health, not current Health or a derived build.',
+    'enemy.maxHealth': 'Example: 30 Health points, the illustrative template value. Whole points from 1 to 1,000,000,000; 0, fractions and negatives are invalid. This is maximum Health, not an attack or reward calculation.',
+    'draft.save': 'Example: Save to draft commits validated fields locally. Invalid references or Health values leave the previous save unchanged. Cancel discards unsubmitted edits.',
+    'draft.reload': 'Example: reload the saved draft to recover Training Hall and both actor references. No publication or player save is changed.'
+});
+function fixtureFieldHelp(kind, field) {
+    const key = kind + '.' + field;
+    if (!Object.hasOwn(FIXTURE_HELP, key))
+        throw Error('Missing fixture field help: ' + key);
+    return FIXTURE_HELP[key];
+}
+function validateFixtureField(field, value) {
+    if (field === 'maxHealth')
+        readStat('stat:max-health', { unit: 'points', value });
+    if (field === 'name' && (typeof value !== 'string' || !value.trim() || value.length > 120))
+        throw RangeError('Use 1 to 120 nonblank name characters');
+}
+function validateFixtureCatalog(definitions) {
+    const revision = createPublishedRevision(fixtureRegistry, fixtureBase.id, definitions);
+    for (const d of revision.definitions)
+        for (const [key, value] of Object.entries(d.fields))
+            validateFixtureField(key, value);
+    return revision.definitions;
+}
+async function openFixtureWorkshop(port) {
+    const open = async () => { const w = await openPersistentWorkshop(port, fixtureRegistry, fixtureBase, fixtureTemplates, FIXTURE_DRAFT); validateFixtureCatalog(w.view().catalog.snapshot().definitions); return w; };
+    let workshop = await open();
+    let busy = false;
+    function assertView(view, generation) { if (busy || view !== workshop.view() || generation !== view.catalog.snapshot().generation)
+        throw Error('Draft changed or save in progress. Reopen the fields.'); }
+    function checkCandidate(view, entry) { validateFixtureCatalog([...view.catalog.snapshot().definitions.filter(d => d.id !== entry.id), entry]); }
+    async function create(view, generation, kind, displayName) { assertView(view, generation); checkCandidate(view, view.catalog.planCreate(generation, kind, displayName)); busy = true; try {
+        return await workshop.create(view, generation, kind, displayName);
+    }
+    finally {
+        busy = false;
+    } }
+    async function edit(view, generation, entry, fields) { assertView(view, generation); if (view.catalog.select(entry.id) !== entry)
+        throw Error('Stale definition'); checkCandidate(view, { ...entry, fields }); busy = true; try {
+        return await workshop.edit(view, generation, entry, fields);
+    }
+    finally {
+        busy = false;
+    } }
+    async function reload() { if (busy)
+        throw Error('Save in progress'); busy = true; try {
+        const next = await open();
+        workshop = next;
+        return workshop.view();
+    }
+    finally {
+        busy = false;
+    } }
+    return Object.freeze({ view: () => workshop.view(), create, edit, reload });
+}
+
+return Object.freeze({FIXTURE_SCHEMAS,fixtureRegistry,FIXTURE_DB,FIXTURE_DRAFT,fixtureBase,fixtureTemplates,FIXTURE_HELP,fixtureFieldHelp,validateFixtureField,validateFixtureCatalog,openFixtureWorkshop});
+})();
+modules["apps/creator-studio/src/fixture-panel.js"]=(()=>{
+const {mountCatalogBrowser}=modules["apps/creator-studio/src/catalog-browser.js"];
+const {mountSchemaForm}=modules["apps/creator-studio/src/schema-form.js"];
+const {openFixtureWorkshop, FIXTURE_HELP, fixtureFieldHelp, validateFixtureField}=modules["apps/creator-studio/src/fixture-workshop.js"];
+/** Actual Studio catalog and schema form controls, sharing durable draft history. */
+async function mountFixturePanel(root, port) {
+    const doc = root.ownerDocument, w = await openFixtureWorkshop(port);
+    const el = (tag, text = '') => { const n = doc.createElement(tag); n.textContent = text; return n; };
+    const status = el('p'), help = el('details'), catalog = el('main'), reload = el('button', 'Reload saved fixtures');
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-label', 'Fixture draft status');
+    reload.type = 'button';
+    help.className = 'rule-inspection';
+    help.append(el('summary', 'Fixture examples and help'));
+    for (const key of ['create.kind', 'create.name', 'catalog.search', 'catalog.filter', 'draft.save', 'draft.reload'])
+        help.append(el('p', FIXTURE_HELP[key]));
+    root.replaceChildren(el('h2', 'Minimal playable-content fixtures'), el('p', 'Draft only. Create a region, then a character and enemy and link them to it. Example values are not game balance defaults. No combat, publication or official save.'), help, status, reload, catalog);
+    let busy = false;
+    const render = () => {
+        const view = w.view();
+        mountCatalogBrowser(catalog, view.catalog, (entry) => {
+            mountSchemaForm(doc, entry, view.catalog, async (g, fields, publish) => { if (publish)
+                throw Error('Publication disabled'); await save(() => w.edit(view, g, entry, fields)); }, true, { example: r => fixtureFieldHelp(entry.kind, r.name), validate: (r, v) => validateFixtureField(r.name, v) });
+        }, undefined, async (g, k, n) => { await save(() => w.create(view, g, k, n)); });
+    };
+    async function save(action) { if (busy)
+        throw Error('Save in progress'); busy = true; catalog.inert = true; reload.disabled = true; status.textContent = 'Saving fixture draft…'; try {
+        await action();
+        render();
+        status.textContent = 'Fixture draft saved · generation ' + w.view().catalog.snapshot().generation;
+    }
+    catch (e) {
+        status.textContent = 'Fixture draft unchanged. ' + (e instanceof Error ? e.message : 'Storage failed');
+        throw e;
+    }
+    finally {
+        busy = false;
+        catalog.inert = false;
+        reload.disabled = false;
+    } }
+    reload.onclick = () => { void save(() => w.reload()).catch(() => { }); };
+    render();
+    status.textContent = 'Recovered fixture draft · generation ' + w.view().catalog.snapshot().generation;
+    return Object.freeze({ snapshot: () => w.view().catalog.snapshot(), published: () => w.view().catalog.published() });
+}
+
+return Object.freeze({mountFixturePanel});
+})();
+modules["packages/persistence/browser/indexeddb.js"]=(()=>{
+const {storageKey, readStorageRecord, prepareStorageWrites, nextStorageRecord}=modules["packages/persistence/src/storage-record.js"];
+const STORE = 'records';
+/** Private local storage only; injected factory permits actual browser testing. */
+function openIndexedStorage(factory, name = 'aga-local-v1') {
+    if (!/^aga-[a-z0-9-]{1,64}$/.test(name) || name !== name.trim())
+        throw new TypeError('Invalid database name');
+    return new Promise((resolve, reject) => {
+        const req = factory.open(name, 1);
+        let blocked = false;
+        req.onblocked = () => { blocked = true; reject(new Error('Storage upgrade blocked')); };
+        req.onupgradeneeded = () => {
+            if (blocked) {
+                req.transaction.abort();
+                return;
+            }
+            req.result.createObjectStore(STORE);
+        };
+        req.onerror = () => reject(req.error ?? new Error('Storage open failed'));
+        req.onsuccess = () => {
+            if (blocked) {
+                req.result.close();
+                return;
+            }
+            resolve(adapter(req.result));
+        };
+    });
+}
+function adapter(db) {
+    let closed = false;
+    function close() { closed = true; db.close(); }
+    db.onversionchange = close;
+    function transaction(mode) {
+        if (closed)
+            throw new Error('Storage closed');
+        return db.transaction(STORE, mode);
+    }
+    function read(input) {
+        const key = storageKey(input);
+        return new Promise((resolve, reject) => {
+            const tx = transaction('readonly');
+            let value = null, failure;
+            tx.oncomplete = () => resolve(value);
+            tx.onabort = () => reject(failure ?? tx.error ?? new Error('Storage read aborted'));
+            const req = tx.objectStore(STORE).get(key);
+            req.onsuccess = () => {
+                try {
+                    value = readStorageRecord(req.result);
+                }
+                catch (error) {
+                    failure = error;
+                    tx.abort();
+                }
+            };
+        });
+    }
+    function write(input) {
+        const writes = prepareStorageWrites(input);
+        return new Promise((resolve, reject) => {
+            const tx = transaction('readwrite'), store = tx.objectStore(STORE);
+            const results = [];
+            let failure;
+            tx.oncomplete = () => resolve(Object.freeze(results));
+            tx.onabort = () => reject(failure ?? tx.error ?? new Error('Storage write aborted'));
+            function abort(error) { failure = error; tx.abort(); }
+            function step(i) {
+                const item = writes[i];
+                if (!item)
+                    return;
+                try {
+                    const req = store.get(item.key);
+                    req.onsuccess = () => {
+                        try {
+                            const record = nextStorageRecord(readStorageRecord(req.result), item);
+                            const put = store.put(record, item.key);
+                            put.onsuccess = () => { results.push(record); step(i + 1); };
+                        }
+                        catch (error) {
+                            abort(error);
+                        }
+                    };
+                }
+                catch (error) {
+                    abort(error);
+                }
+            }
+            step(0);
+        });
+    }
+    return Object.freeze({ read, write, close });
+}
+
+return Object.freeze({openIndexedStorage});
+})();
+/* Isolated automatic-first fixture verification. Synthetic tests are not native evidence. */
+const fixtureRegion='owner:region:training-hall',fixtureActors=[['Mira','owner:character:mira',90],['Amber Sentinel','owner:enemy:amber-sentinel',25]];
+const sameFixture=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function requireFixture(ok,message){if(!ok)throw Error(message);}
+async function waitFixture(fn){for(let i=0;i<200;i++){if(fn())return;await new Promise(r=>setTimeout(r,50));}throw Error('Fixture UI timed out');}
+const fixtureButton=(root,name)=>[...root.querySelectorAll('button')].find(b=>b.firstChild?.textContent===name);
+function fixtureChange(el,value){requireFixture(el&&!el.disabled,'Missing or disabled field');el.value=String(value);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}
+function fixtureClick(el){requireFixture(el&&!el.disabled&&!el.hidden,'Missing or disabled button');el.click();}
+function fixtureDialog(doc,root,name){fixtureClick(fixtureButton(root,name));fixtureClick(fixtureButton(root,'Edit fields'));const d=doc.body.querySelector('dialog');requireFixture(d?.open,'Editor did not open');return d;}
+function fixtureField(d,name){return [...d.querySelectorAll('input,select')].find(e=>e.name===name);}
+function fixtureHelp(d,count){requireFixture([...d.querySelectorAll('small')].filter(e=>e.textContent.startsWith('Example:')).length===count&&fixtureButton(d,'Publish test revision').hidden,'Missing field examples or publication isolation');}
+async function fixtureSaved(root,doc,n){await waitFixture(()=>{const status=root.querySelector('[aria-label="Fixture draft status"]').textContent;requireFixture(!status.startsWith('Fixture draft unchanged.'),status);return status==='Fixture draft saved · generation '+n&&!fixtureButton(root,'Reload saved fixtures').disabled&&!doc.body.querySelector('dialog');});}
+async function fixtureActions(doc,root,panel,check){
+ const details=root.querySelector('details');requireFixture(details.querySelectorAll('p').length===6&&[...details.querySelectorAll('p')].every(e=>e.textContent.startsWith('Example:')),'Workflow help');details.open=true;check('workflow-help');
+ for(const [kind,name,n] of [['region','Training Hall',1],['character','Mira',2],['enemy','Amber Sentinel',3]]){const form=root.querySelector('form');fixtureChange(form.querySelector('select'),kind);fixtureChange(form.querySelector('input'),name);fixtureClick(fixtureButton(form,'Create in draft'));await fixtureSaved(root,doc,n);requireFixture(panel.snapshot().generation===n&&panel.snapshot().definitions.some(d=>d.kind===kind&&d.fields.name===name),'Creation failed');check('create-'+kind);}
+ for(const [i,[name,id,health]] of fixtureActors.entries()){
+  const d=fixtureDialog(doc,root,name);fixtureHelp(d,3);const ref=fixtureField(d,'region'),hp=fixtureField(d,'maxHealth'),save=fixtureButton(d,'Save to draft');requireFixture(sameFixture([...ref.options].map(o=>o.value).sort(),['fixture:region:example',fixtureRegion]),'Reference choices differ');
+  for(const bad of ['0','-1','1.5','1000000001']){fixtureChange(hp,bad);requireFixture(save.disabled&&hp.getAttribute('aria-invalid')==='true'&&panel.snapshot().generation===3+i,'Invalid Health accepted');}
+  fixtureChange(hp,health);fixtureChange(ref,fixtureRegion);fixtureClick(save);await fixtureSaved(root,doc,4+i);const actor=panel.snapshot().definitions.find(x=>x.id===id);requireFixture(actor.fields.region===fixtureRegion&&actor.fields.maxHealth===health,'Actor save differs');check('validate-link-'+i);
+ }
+ const d=fixtureDialog(doc,root,'Training Hall');fixtureHelp(d,1);fixtureChange(fixtureField(d,'name'),'Training Hall renamed');fixtureClick(fixtureButton(d,'Save to draft'));await fixtureSaved(root,doc,6);check('rename-stable-region');
+ const cancel=fixtureDialog(doc,root,'Mira');fixtureChange(fixtureField(cancel,'name'),'Unsubmitted name');fixtureClick(fixtureButton(cancel,'Cancel'));await waitFixture(()=>!doc.body.querySelector('dialog'));requireFixture(panel.snapshot().generation===6&&panel.snapshot().definitions.find(x=>x.id===fixtureActors[0][1]).fields.name==='Mira','Cancel changed draft');check('cancel');
+}
+async function fixtureRecovered(doc,root,panel,check){
+ const snapshot=panel.snapshot();requireFixture(snapshot.generation===6&&snapshot.definitions.length===4&&snapshot.definitions.find(x=>x.id===fixtureRegion)?.fields.name==='Training Hall renamed','Recovered region differs');
+ for(const [name,id,health] of fixtureActors){const d=fixtureDialog(doc,root,name);fixtureHelp(d,3);requireFixture(fixtureField(d,'region').value===fixtureRegion&&fixtureField(d,'maxHealth').value===String(health)&&snapshot.definitions.find(x=>x.id===id)?.fields.region===fixtureRegion,'Recovered actor differs');fixtureClick(fixtureButton(d,'Cancel'));await waitFixture(()=>!doc.body.querySelector('dialog'));}check('recovered-controls');
+ const query=[...root.querySelectorAll('input')].find(x=>x.type==='search');fixtureChange(query,'Training Hall renamed');requireFixture(root.querySelector('.catalog-results').querySelectorAll('button').length===1,'Search differs');fixtureClick(fixtureButton(root,'Clear filters'));const filter=[...root.querySelectorAll('select')].find(x=>[...x.options].some(o=>o.value===''));fixtureChange(filter,'enemy');requireFixture(root.querySelector('.catalog-results').querySelectorAll('button').length===1,'Filter differs');fixtureClick(fixtureButton(root,'Clear filters'));check('search-filter');
+ fixtureClick(fixtureButton(root,'Reload saved fixtures'));await fixtureSaved(root,doc,6);requireFixture(sameFixture(snapshot,panel.snapshot()),'Reload changed snapshot');check('explicit-reload');
+}
+async function fixtureStorage(db,workshop,check){
+ const key='draft:history.'+workshop.FIXTURE_DRAFT,raw=await db.read(key);requireFixture(raw?.revision===5,'Draft record revision');const w=await workshop.openFixtureWorkshop(db);const entry=w.view().catalog.select(fixtureActors[0][1]);
+ for(const bad of ['owner:region:missing',fixtureActors[1][1]]){let rejected=false;try{await w.edit(w.view(),6,entry,{...entry.fields,region:bad});}catch{rejected=true;}requireFixture(rejected,'Invalid reference accepted');}check('invalid-references');
+ const interrupted=await workshop.openFixtureWorkshop({read:db.read,write:ws=>db.write([...ws,{key:'draft:interrupt',expected:99,payload:'null'}])});let aborted=false;try{await interrupted.create(interrupted.view(),6,'region','Interrupted');}catch(e){aborted=e.message==='Stale storage revision';}requireFixture(aborted&&sameFixture(raw,await db.read(key))&&await db.read('draft:interrupt')===null,'Atomic interruption failed');check('atomic-abort');
+ requireFixture(sameFixture(w.view().catalog.published(),workshop.fixtureBase)&&await db.read('profile:player')===null&&await db.read('content:published')===null,'Isolation failed');check('storage-isolation');return raw;
+}
+const fixtureChecks=['workflow-help','create-region','create-character','create-enemy','validate-link-0','validate-link-1','rename-stable-region','cancel','invalid-references','atomic-abort','storage-isolation','actual-reload','recovered-controls','search-filter','explicit-reload'];
+async function fixtureDigest(win,bytes){return [...new Uint8Array(await win.crypto.subtle.digest('SHA-256',bytes))].map(b=>b.toString(16).padStart(2,'0')).join('');}
+async function fixtureDelivery(win,loaded){requireFixture(win.location.protocol==='https:','HTTPS required');const url=new URL(win.location.href);url.hash='';const r=await win.fetch(url.href,{credentials:'omit',mode:'same-origin',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:win.AbortSignal.timeout(10000)});requireFixture(r.ok&&r.url===url.href,'Delivery mismatch');const bytes=await r.arrayBuffer();const html=new win.TextDecoder('utf-8',{fatal:true}).decode(bytes),scripts=html.match(/<script>([\s\S]*?)<\/script>/g);requireFixture(bytes.byteLength<=256000&&scripts?.length===1&&scripts[0].slice(8,-9)===loaded,'Delivered script mismatch');return {bytes:bytes.byteLength,sha256:await fixtureDigest(win,bytes)};}
+function fixtureScope(native,run,expected){requireFixture(/^[a-f0-9]{32}$/.test(run),'Invalid run ID');return {open(name,version){requireFixture(name===expected&&version===1,'Unexpected database');return native.open('aga-b001-fixture-'+run,version);}};}
+async function runFixtureVerification(doc,win,build,modules,loaded){
+ const root=doc.querySelector('#fixture-tools'),start=doc.querySelector('#start'),status=doc.querySelector('#status'),report=doc.querySelector('#report'),copy=doc.querySelector('#copy'),restart=doc.querySelector('#restart'),key='aga-b001-fixture-verifier-v1';
+ const workshop=modules['apps/creator-studio/src/fixture-workshop.js'],{mountFixturePanel}=modules['apps/creator-studio/src/fixture-panel.js'],{openIndexedStorage}=modules['packages/persistence/browser/indexeddb.js'];let db,session,checks=[],delivery=null,observations={},busy=false,device={userAgent:win.navigator.userAgent,width:win.innerWidth,height:win.innerHeight,touchPoints:win.navigator.maxTouchPoints};
+ const update=(error='')=>{const passed=!error&&sameFixture(checks,fixtureChecks)&&session?.stage==='recovered';report.value=JSON.stringify({schema:1,suite:'minimal-fixture-workspace',kind:'owner-run-automatic-browser',build,run:session?.run,database:session?'aga-b001-fixture-'+session.run:null,device,delivery,initial:session?.initial,checks,observations,passed,error,humanStart:session?.humanStart??false,scope:'actual Studio controls via automatic events; one trusted start; native isolated IndexedDB and full reload; no production saves or publication'});status.textContent=error?'Failed: '+error:passed?'15/15 checks passed. Copy report.':checks.length+'/15 checks';};
+ const check=id=>{requireFixture(fixtureChecks[checks.length]===id,'Unexpected check order');checks.push(id);update();};
+ const fail=e=>{busy=false;db?.close();start.disabled=true;restart.disabled=false;update(e instanceof Error?e.message:String(e));};
+ copy.onclick=async()=>{try{await win.navigator.clipboard.writeText(report.value);status.textContent='Report copied.';}catch{report.focus();report.select();}};
+ restart.onclick=e=>{if(e.isTrusted&&!busy){db?.close();win.sessionStorage.removeItem(key);win.location.reload();}};
+ try{requireFixture(device.touchPoints>0&&device.width<=600,'Use a touch-capable phone in portrait orientation');delivery=await fixtureDelivery(win,loaded);const saved=win.sessionStorage.getItem(key);win.sessionStorage.removeItem(key);session=saved?JSON.parse(saved):{run:[...win.crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join(''),stage:'new'};requireFixture(session.stage==='new'||session.stage==='reload','Invalid verification stage');db=await openIndexedStorage(fixtureScope(win.indexedDB,session.run,workshop.FIXTURE_DB),workshop.FIXTURE_DB);const panel=await mountFixturePanel(root,db);
+ const guard=e=>{if(busy&&e.isTrusted&&(root.contains(e.target)||e.target.closest?.('dialog'))){e.preventDefault();e.stopImmediatePropagation();}};for(const type of ['click','keydown','beforeinput','change','cancel'])doc.addEventListener(type,guard,true);
+ const layout=()=>requireFixture(doc.documentElement.scrollWidth<=win.innerWidth&&[...root.querySelectorAll('button,input,select,summary')].filter(n=>!n.hidden).every(n=>n.getBoundingClientRect().height>=43.5),'Mobile layout differs');layout();
+ if(saved){busy=true;requireFixture(session.build===build.id&&sameFixture(session.initial,delivery)&&session.humanStart===true&&sameFixture(session.checks,fixtureChecks.slice(0,11))&&session.timeOrigin!==win.performance.timeOrigin&&win.performance.getEntriesByType('navigation')[0]?.type==='reload','Reload identity differs');checks=session.checks;observations=session.observations;const raw=await db.read('draft:history.'+workshop.FIXTURE_DRAFT);requireFixture(await fixtureDigest(win,new win.TextEncoder().encode(JSON.stringify(raw)))===session.rawHash,'Reload record differs');observations={...observations,reloadedTimeOrigin:win.performance.timeOrigin,navigation:'reload',reloadedRawHash:session.rawHash,recoveredSnapshot:panel.snapshot()};check('actual-reload');await fixtureRecovered(doc,root,panel,check);layout();session.stage='recovered';busy=false;db.close();restart.disabled=false;update();return;}
+ requireFixture(panel.snapshot().generation===0,'Fresh run not empty');start.disabled=false;restart.disabled=false;status.textContent='Ready. Tap Run verification.';start.onclick=async e=>{if(!e.isTrusted||start.disabled)return;start.disabled=true;restart.disabled=true;busy=true;session.humanStart=true;try{await fixtureActions(doc,root,panel,check);const raw=await fixtureStorage(db,workshop,check);layout();const rawHash=await fixtureDigest(win,new win.TextEncoder().encode(JSON.stringify(raw)));observations={initialTimeOrigin:win.performance.timeOrigin,rawHash,revision:raw.revision,snapshot:panel.snapshot()};session={...session,stage:'reload',build:build.id,initial:delivery,checks,observations,timeOrigin:win.performance.timeOrigin,rawHash};win.sessionStorage.setItem(key,JSON.stringify(session));db.close();win.location.reload();}catch(e){fail(e);}};
+
+ }catch(e){fail(e);}
+}
+
+void runFixtureVerification(document,window,AGA_BUILD,modules,loaded);
+})();
+</script></body></html>
