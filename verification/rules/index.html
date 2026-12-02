@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VvLUQni3Cr36q2gku6S1RX8AklJ0dWJ28aABbkg0I6Q='; style-src 'sha256-x++RfPo+F54sVVD79EjIPCH+DQyrBADnbOMyKkrSd+Q='; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'"><title>Mobile rule workshop verification</title><style>:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#15151a;color:#f2eadc}*{box-sizing:border-box}body{margin:0 auto;padding:12px;max-width:56rem}header,section,form{background:#222129;border:1px solid #514b48;border-radius:12px;padding:16px;min-width:0}main{display:grid;gap:12px;margin-top:12px}h1,h2,h3,p,dd,small{overflow-wrap:anywhere}h1,h2,h3{line-height:1.25;margin-top:0}.eyebrow{color:#dfb879}label{display:block;margin:10px 0}input,select,button{font:inherit;min-height:44px;max-width:100%;border:1px solid #827461;border-radius:6px;background:#302e35;color:inherit;padding:8px 12px}input,select{width:100%;display:block;margin-top:4px}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button[aria-pressed=true]{border:2px solid #dfb879;background:#3c3328}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f2cc89;outline-offset:2px}.catalog-results{list-style:none;padding:0;display:grid;gap:8px}.catalog-results button{display:block;text-align:left;width:100%;overflow-wrap:anywhere}.catalog-results small{display:block;color:#d3c5ac}.catalog-paging{display:flex;gap:8px;flex-wrap:wrap}dd{margin:0 0 8px 12px}@media(min-width:720px){main{grid-template-columns:1fr 1fr}form{grid-column:2}}
+
+dialog{color:inherit;background:#222129;border:1px solid #827461;width:min(32rem,95vw);max-height:90vh;overflow:auto;padding:0}dialog::backdrop{background:#101014cc}dialog input[type=checkbox]{width:44px}dialog [aria-invalid=true]{border-color:#ff9387}dialog button{margin:4px}
+
+#batch-tools{margin-top:12px} #batch-tools input[type=checkbox]{display:inline-block;width:44px;vertical-align:middle;margin-left:8px} #batch-tools button{margin:4px} #batch-tools [aria-label="Batch preview"]{overflow-wrap:anywhere} #batch-tools select[multiple]{min-height:88px}
+
+#asset-tools{margin-top:12px} #asset-tools canvas{display:block;max-width:100%;height:auto} #asset-tools button{margin:4px} #asset-tools [role="status"]{overflow-wrap:anywhere}
+
+.player-frame{width:100%;height:15rem;background:white;border:1px solid #827461}
+
+#guide{position:sticky;top:0;z-index:2;padding:8px;margin-top:8px;max-height:35vh;overflow:auto} #guide p{margin:4px 0} #guide button{margin:2px} #report{width:100%;min-height:8rem;font:inherit} [hidden]{display:none!important} [data-verification-next]{outline:3px solid #dfb879;outline-offset:2px;scroll-margin-top:40vh}
+</style></head><body><header><p class="eyebrow">Isolated verification · test rules only</p><h1>Mobile rule workshop</h1><p>Use the actual editor controls with your phone. No downloads, code, official saves or publication.</p></header><section id="guide" aria-label="Verification guide"><p id="verification-status" role="status">Loading reviewed test…</p><p id="instructions">Checking delivery and opening a private test database.</p><button id="find-next" type="button" disabled>Find next control</button><button id="finish-input" type="button" hidden>Done typing</button><button id="reload-check" type="button" hidden>Reload and verify</button><button id="copy" type="button">Copy report</button><button id="restart" type="button">Restart this test</button><textarea id="report" aria-label="Verification report" readonly hidden></textarea></section><main id="rule-tools" inert></main><script>"use strict";
+const AGA_BUILD={"sourceRevision":"c80cd27145f8b88b3dda3c67a6110180496e923b","compiledSha256":{"packages/content-schema/src/registry.js":"644e7fa6ad55d8333d5662a91933f4cdd2f2c87f6a088d7b64df83bf39d793fc","packages/effect-system/src/expressions.js":"fe95a9af0b08d98fecd1af82c3d7c358df3f4d2252527f85ff1dd976f633c84b","packages/effect-system/src/rules.js":"36f60d6b941dee363b77660f81360f67f54b8dbcb61d59d0da67fb6920eb9e3f","packages/persistence/src/storage-record.js":"8e50619bc9eb10496abee4de08ced21e4ae2a62bd6b89ff69dd298d8b1a74870","packages/persistence/browser/indexeddb.js":"cbe8ab4128988892ee4f4949c0fd618ff4719e94c886b69017a2a909d309043e","apps/creator-studio/src/rule-draft.js":"987b958dd0adf03348abc71a86a4c3912825140a4ae85747c580dc66f66f38be","apps/creator-studio/src/rule-workshop.js":"f2c554347e879af62de22842f48e05d75c1cbc35c418607742e611d44739f27f"},"runnerSha256":"26a8e9461d77e93a276487c1f7849e72cb4c4ec5b88d16d39c1e9519f2fe9fd2","fixtureSha256":"f69a841009f973723a6ec1c3a64ca66817266857cf486dbc2abdf066c00eed9c","templateSha256":"9f53249d7144c32b5e2a1a1d1e3738dd8454cc1ada44e817b318be662a9c776a","styleSha256":"c7ef917cfa3e179e2c5550fbf448c83c21fe0d0cab0400e76ce3322a4ad277e4","id":"5d794e824d24cc3273e56d8e109995d548f4a3ed694e76352dc6f2138ce851e3"};
+(()=>{const modules=Object.create(null);const loadedScript=document.currentScript?.textContent;
+/* Independent expectations and native event recorder; the actual workshop owns all editing and preview. */
+const RKEY='aga-d097-rule-verification-v1';
+const BASE='Fire spell modifier', COPY=BASE+' copy';
+const steps=[
+ {id:'duplicate',button:'Duplicate rule',guide:'Tap Duplicate rule.'},
+ {id:'increase',label:'Increased damage (%)',value:'12',guide:'Set Increased damage (%) to 12. Tap Done typing to commit it.'},
+ {id:'advanced',button:'Advanced mode',guide:'Tap Advanced mode.'},
+ {id:'condition-add',branch:0,button:'Add condition',guide:'In Branch 1, tap Add condition.'},
+ {id:'condition-type',branch:0,label:'If',ordinal:1,value:'target-health-below',guide:'In Branch 1, open the SECOND If menu and select target-health-below.'},
+ {id:'branch-add',button:'Add branch',guide:'Tap Add branch. The conditional strike template adds damage and healing.'},
+ {id:'target',branch:1,label:'Target',value:'enemies',guide:'In Branch 2, set Target to enemies.'},
+ {id:'limit',branch:1,label:'Target limit per event',value:'2',guide:'In Branch 2, set Target limit per event to 2, then Done typing.'},
+ {id:'priority',branch:1,label:'Priority',value:'-5',guide:'In Branch 2, set Priority to -5, then Done typing.'},
+ {id:'effect-add',branch:1,button:'Add effect',guide:'In Branch 2, tap Add effect.'},
+ {id:'undo-effect',button:'Undo change',guide:'Tap Undo change to remove the extra effect.'},
+ {id:'quick-refusal',button:'Quick mode',guide:'Tap Quick mode. The complex rule should remain in Advanced mode.'},
+ {id:'attack',label:'Damage source',value:'Attack',guide:'In Test event, choose Attack for Damage source.'},
+ {id:'spell',label:'Damage source',value:'Spell',guide:'Choose Spell again.'},
+ {id:'health-high',label:'Sample target Health',value:'60',guide:'Set Sample target Health to 60, then Done typing.'},
+ {id:'health-low',label:'Sample target Health',value:'40',guide:'Set Sample target Health to 40, then Done typing.'},
+ {id:'invalid-limit',branch:1,label:'Target limit per event',value:'0',guide:'In Branch 2, enter an invalid target limit of 0, then Done typing. Save should be disabled.'},
+ {id:'undo-invalid',button:'Undo change',guide:'Tap Undo change to restore the valid limit.'},
+ {id:'save',button:'Save rule draft',guide:'Tap Save rule draft. The test will check the actual saved record.'},
+ {id:'reload',button:'Reload and verify',guide:'Tap Reload and verify. The original 5% rule should be selected after reload.'},
+ {id:'search',label:'Search rules',type:'input',value:'copy',guide:'Type copy into Search rules. The original should disappear from the results.'},
+ {id:'reopen-copy',button:COPY,guide:'Tap Fire spell modifier copy. Both branches and the 12% modifier should be restored.'}
+];
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const hex64=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
+const slug=s=>typeof s==='string'&&/^r-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}$/.test(s);
+const typeOf=s=>s.type??(s.button?'click':'change');
+function model(i){const m={duplicated:false,copy:false,advanced:false,percent:'5',condition:0,second:false,target:'event-target',limit:'1',priority:'0',extra:false,spell:'Spell',health:'40',saved:false,query:'',status:''};
+ for(const s of steps.slice(0,i+1)){switch(s.id){
+ case 'duplicate':Object.assign(m,{duplicated:true,copy:true,status:'Unsaved changes'});break;
+ case 'increase':m.percent='12';break;case 'advanced':m.advanced=true;break;
+ case 'condition-add':m.condition=1;break;case 'condition-type':m.condition=2;break;
+ case 'branch-add':m.second=true;break;case 'target':m.target='enemies';break;
+ case 'limit':m.limit='2';break;case 'priority':m.priority='-5';break;
+ case 'effect-add':m.extra=true;break;case 'undo-effect':m.extra=false;m.status='Change undone. Save to retain it.';break;
+ case 'quick-refusal':m.status='This rule uses advanced blocks. All blocks are preserved.';break;
+ case 'attack':m.spell='Attack';break;case 'spell':m.spell='Spell';break;
+ case 'health-high':m.health='60';break;case 'health-low':m.health='40';break;
+ case 'invalid-limit':m.limit='0';m.status='Unsaved changes';break;
+ case 'undo-invalid':m.limit='2';m.status='Change undone. Save to retain it.';break;
+ case 'save':m.saved=true;m.status='Saved rule draft · revision 0';break;
+ case 'reload':m.copy=false;m.advanced=false;m.status='';break;
+ case 'search':m.query='copy';break;case 'reopen-copy':m.copy=true;m.advanced=true;break;
+ }}return m;}
+function expectedBranches(m){if(!m.advanced)return [];
+ const common=(target,priority,limit)=>[['When','hit'],['Source scope','owner-source'],['Target',target],['Priority',priority],['Target limit per event',limit]];
+ const one=[...common('event-target','0','1'),['If','event-tag'],['Required tag','spell']];
+ if(m.condition===1)one.push(['If','event-tag'],['Required tag','spell']);
+ if(m.condition===2)one.push(['If','target-health-below'],['Health below','50']);
+ one.push(['Then','increase-damage'],['Damage component','fire'],['Increased damage (%)',m.percent]);
+ if(!m.second)return [one];
+ const two=[...common(m.target,m.priority,m.limit),['If','target-health-below'],['Health below','50'],['Then','damage'],['Damage component','fire'],['Amount (points)','8'],['Then','heal'],['Amount (points)','2']];
+ if(m.extra)two.push(['Then','heal'],['Amount (points)','1']);return [one,two];}
+function matchesSaved(saved,source){if(!saved||saved.version!==1||saved.revision!==0||!hex64(saved.sha256)||!Array.isArray(saved.docs)||saved.docs.length!==2)return false;
+ const [original,copy]=saved.docs,copySlug=copy?.source?.split(':')[2];if(!slug(copySlug)||copy.source!==`owner:feat:${copySlug}`||(source&&copy.source!==source)||copy.name!==COPY||copy.branches?.length!==2)return false;
+ const first=(id,amount,conditions)=>({id,priority:0,trigger:{event:'hit',scope:'owner-source'},conditions,selector:'event-target',operations:[{kind:'increase-damage',damageType:'fire',amount}],limit:1});
+ const spell={kind:'event-tag',tag:'spell'},health={kind:'target-health-below',value:50};
+ if(!same(original,{name:BASE,source:'owner:feat:ember',branches:[first('owner:rule:ember-1',500,[spell])]}))return false;
+ if(!same(copy.branches[0],first('owner:rule:'+copySlug+'-1',1200,[spell,health])))return false;
+ const second=copy.branches[1],secondSlug=second.id?.match(/^owner:rule:(.+)-1$/)?.[1];
+ return slug(secondSlug)&&secondSlug!==copySlug&&same(second,{id:second.id,priority:-5,trigger:{event:'hit',scope:'owner-source'},conditions:[health],selector:'enemies',operations:[{kind:'damage',damageType:'fire',amount:8},{kind:'heal',amount:2}],limit:2});}
+function matchesState(i,o,previous){const m=model(i),name=m.copy?COPY:BASE,percent=m.copy?m.percent:'5';if(!o||o.name!==name||o.mode!==(m.advanced?'Advanced rules':'Quick modifier')||o.query!==m.query||o.sampleEvent!=='hit'||o.sampleSource!==m.spell||o.sampleHealth!==m.health||o.status!==m.status||o.fits!==true||o.touchTargets!==true||o.safe!==true||o.profileAbsent!==true||o.publicationAbsent!==true)return false;
+ const names=(m.duplicated?[BASE,COPY]:[BASE]).filter(n=>n.toLowerCase().includes(m.query)).map(n=>[n,n===name]);if(!same(o.names,names))return false;
+ if(m.advanced){if(typeof o.source!=='string'||!slug(o.source.split(':')[2])||!o.source.startsWith('owner:feat:')||o.quick!==null||!same(o.branches,expectedBranches(m)))return false;if(previous?.source&&previous.source!==o.source)return false;}
+ else if(o.source!==null||!same(o.quick,['fire',percent])||!same(o.branches,[]))return false;
+ const invalid=m.copy&&m.limit==='0';if(o.saveDisabled!==invalid||o.undoDisabled!==(i<0||i>=19))return false;
+ if(invalid){if(!o.preview.startsWith('Check the rule or sample values. Error: Unsupported block in this editor.')||!same(o.intents,[]))return false;}
+ else{const one=m.spell==='Spell'&&(!m.copy||m.condition<2||Number(m.health)<50),two=m.copy&&m.second&&Number(m.health)<50;
+  const fire=one?100+Number(percent):100,ops=[];if(one)ops.push(['increase-damage',Number(percent)*100]);if(two){ops.push(['damage',8],['heal',2]);if(m.extra)ops.push(['heal',1]);}
+  if(o.preview!==`Base 100 each · Fire ${fire} · Cold 100 · ${ops.length} matched effects.`||!Array.isArray(o.intents)||o.intents.length!==ops.length)return false;
+  const parsed=o.intents.map(line=>typeof line==='string'?line.match(/^(owner:rule:[a-z0-9-]+) · (increase-damage|damage|heal) (\d+) (basis points|points) → enemy$/):null);if(parsed.some(x=>!x))return false;
+  const actual=parsed.map(x=>[x[2],Number(x[3])]);if(!same(actual.slice().sort(),ops.slice().sort())||parsed.some(x=>x[4]!== (x[2]==='increase-damage'?'basis points':'points')))return false;
+  const a=parsed.filter(x=>x[2]==='increase-damage'),b=parsed.filter(x=>x[2]!=='increase-damage');
+  if(a.length){const id=a[0][1];if(!m.copy&&id!=='owner:rule:ember-1')return false;if(m.copy&&!slug(id.match(/^owner:rule:(.+)-1$/)?.[1]))return false;if(o.source&&id!==`owner:rule:${o.source.split(':')[2]}-1`)return false;}
+  if(b.length&&(!slug(b[0][1].match(/^owner:rule:(.+)-1$/)?.[1])||b.some(x=>x[1]!==b[0][1])||a.some(x=>x[1]===b[0][1])))return false;
+  if(two&&one&&m.priority==='-5'&&actual.at(-1)[0]!=='increase-damage')return false;
+  if(m.copy&&o.saved){const bs=o.saved.docs?.[1]?.branches;if(!bs||a.some(x=>x[1]!==bs[0]?.id)||b.some(x=>x[1]!==bs[1]?.id))return false;}
+ }
+ if(!m.saved)return o.saved===null;
+ return matchesSaved(o.saved,o.source)&&(!previous?.saved||same(previous.saved,o.saved));}
+function acceptStep(i,record,previous){const s=steps[i],e=record?.event,o=record?.observation;if(!s||record.id!==s.id||!e||e.trusted!==true||e.disabled!==false||e.type!==typeOf(s)||e.control!==(s.button??s.label)||e.branch!==(s.branch??null)||e.ordinal!==(s.ordinal??0)||e.value!==(s.value??null)||!Number.isFinite(e.timeOrigin)||!Number.isFinite(o?.timeOrigin)||!matchesState(i,o,previous?.observation))return false;
+ if(e.type==='click'&&e.pointerType!=='touch')return false;
+ if(s.id==='reload')return o.navigation==='reload'&&o.timeOrigin!==e.timeOrigin&&previous?.observation?.timeOrigin===e.timeOrigin&&same(o.saved,previous.observation.saved);
+ return o.timeOrigin===e.timeOrigin&&(!previous||previous.observation.timeOrigin===o.timeOrigin);}
+function makeSession(win,identity){const raw=win.sessionStorage.getItem(RKEY);if(raw){const s=JSON.parse(raw);if(s.build!==identity.id||!/^[a-f0-9]{32}$/.test(s.run)||!Array.isArray(s.observations)||s.observations.length>steps.length||s.observations.some((r,i)=>!acceptStep(i,r,s.observations[i-1]))||!Array.isArray(s.deliveries)||s.deliveries.length>2||(s.pending&&s.observations.length!==19))throw Error('Invalid checkpoint. Restart this test.');return s;}
+ const run=Array.from(win.crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');return {build:identity.id,run,observations:[],deliveries:[],pending:null};}
+function scopedFactory(native,run){if(!/^[a-f0-9]{32}$/.test(run))throw Error('Invalid test run');return Object.freeze({open(name,version){if(name!=='aga-studio-rule-workshop-v1'||version!==1)throw Error('Unexpected rule database');return native.open('aga-d097-rule-'+run,version);}});}
+async function digest(win,bytes){return Array.from(new Uint8Array(await win.crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');}
+async function measureDelivery(win,loadedScript){try{if(win.location.protocol!=='https:'||!win.crypto?.subtle)throw Error('HTTPS required');const url=new URL(win.location.href);url.hash='';const response=await win.fetch(url.href,{method:'GET',mode:'same-origin',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:win.AbortSignal.timeout(10000)});if(!response.ok||response.url!==url.href)throw Error('Response mismatch');const bytes=await response.arrayBuffer();if(bytes.byteLength>256000)throw Error('Bound');const html=new win.TextDecoder('utf-8',{fatal:true}).decode(bytes),embedded=html.match(/<script>([\s\S]*?)<\/script>/g);if(!loadedScript||embedded?.length!==1||embedded[0].slice(8,-9)!==loadedScript)throw Error('Script mismatch');return {status:'measured',bytes:bytes.byteLength,sha256:await digest(win,bytes)};}catch{return {status:'unavailable'};}}
+function labels(parent){return [...parent.querySelectorAll('label')].map(l=>[l.firstChild?.textContent??'',l.querySelector('input,select')]).filter(x=>x[1]);}
+const field=(parent,name,n=0)=>labels(parent).filter(x=>x[0]===name)[n]?.[1];
+const button=(parent,name)=>[...parent.querySelectorAll('button')].find(b=>b.textContent===name);
+function controlFor(root,doc,s){if(s.id==='reload')return doc.querySelector('#reload-check');const parent=s.branch===undefined?root:root.querySelectorAll('fieldset')[s.branch];if(!parent)return null;return s.button?button(parent,s.button):field(parent,s.label,s.ordinal??0);}
+function snapshot(root,doc,win){const [bar,form,test]=root.querySelectorAll('section'),branch=[...form.querySelectorAll('fieldset')],get=(p,n)=>field(p,n)?.value??null;
+ const nodes=[...root.querySelectorAll('button,input,select')],rects=nodes.map(n=>n.getBoundingClientRect());
+ return {name:get(form,'Rule name'),mode:form.querySelector('h2').textContent,source:get(form,'Source definition'),query:get(bar,'Search rules'),names:[...bar.querySelector('div').querySelectorAll('button')].map(b=>[b.textContent,b.disabled]),quick:branch.length?null:[get(form,'Damage component'),get(form,'Increased damage (%)')],branches:branch.map(b=>labels(b).map(([n,c])=>[n,c.value])),sampleEvent:get(test,'Sample event'),sampleSource:get(test,'Damage source'),sampleHealth:get(test,'Sample target Health'),preview:test.querySelector('p').textContent,intents:[...test.querySelectorAll('p')].slice(1).map(p=>p.textContent),status:root.querySelector('[role=status]').textContent,saveDisabled:button(root,'Save rule draft').disabled,undoDisabled:button(root,'Undo change').disabled,fits:doc.documentElement.scrollWidth<=win.innerWidth,touchTargets:rects.length>0&&rects.every(r=>r.height>=43.5&&r.width>=43.5),safe:root.querySelectorAll('script,iframe,object,embed,video,audio,[src],[srcdoc],[draggable=true]').length===0,navigation:win.performance.getEntriesByType('navigation')[0]?.type??'unknown',timeOrigin:win.performance.timeOrigin};}
+async function runRuleVerification(doc,win,identity,modules,session,scoped,loadedScript){const root=doc.querySelector('#rule-tools'),status=doc.querySelector('#verification-status'),guide=doc.querySelector('#instructions'),report=doc.querySelector('#report'),find=doc.querySelector('#find-next'),finish=doc.querySelector('#finish-input'),reload=doc.querySelector('#reload-check'),copy=doc.querySelector('#copy'),restart=doc.querySelector('#restart');
+ const {openIndexedStorage}=modules['packages/persistence/browser/indexeddb.js'];let busy=false,ready=false,error='',warning='',attempt=null,highlighted=null,originals=new Map();
+ const device={userAgent:win.navigator.userAgent,touchPoints:win.navigator.maxTouchPoints,width:win.innerWidth,height:win.innerHeight,devicePixelRatio:win.devicePixelRatio};
+ const persist=()=>win.sessionStorage.setItem(RKEY,JSON.stringify(session));
+ const current=()=>steps[session.observations.length];
+ const deliveryOK=()=>session.deliveries.length===2&&session.deliveries[1].navigation==='reload'&&session.deliveries[0].timeOrigin!==session.deliveries[1].timeOrigin&&session.deliveries.every(d=>d.delivery.status==='measured'&&same(d.delivery,session.deliveries[0].delivery));
+ function render(rebind=false){const s=current(),target=s?controlFor(root,doc,s):null;status.textContent=`${session.observations.length}/${steps.length} checks observed${error?' · '+error:warning?' · '+warning:busy?' · Checking…':''}`;guide.textContent=error?'Copy the partial report or restart the test.':s?s.guide:'All checks passed. Copy the report.';reload.hidden=!ready||s?.id!=='reload';finish.hidden=!ready||typeOf(s??{})!=='change'||target?.tagName!=='INPUT';find.disabled=!ready||busy||!target||!!error;restart.disabled=busy;root.inert=!ready||!!error||!s;
+  if(rebind){highlighted?.removeAttribute('data-verification-next');highlighted=target;if(target)target.setAttribute('data-verification-next','');originals=new Map(labels(root).map(([,c])=>[c,c.value]));}
+  report.value=JSON.stringify({schema:1,build:identity,run:session.run,database:'aga-d097-rule-'+session.run,deliveries:session.deliveries,device,observations:session.observations,pending:session.pending,lastAttempt:attempt,error,passed:session.observations.length===steps.length&&!session.pending&&!error&&deliveryOK()&&device.touchPoints>0&&device.width<=600,scope:'owner-run native touch controls, native IndexedDB and reload; actual editor/evaluator; isolated test only'});}
+ function fail(e){error=e instanceof Error?e.message:String(e);busy=false;ready=false;render();}
+ const wait=async fn=>{for(let i=0;i<200;i++){if(fn())return;await new Promise(r=>win.setTimeout(r,50));}throw Error('Expected editor state did not arrive');};
+ const nextTask=()=>new Promise(r=>win.setTimeout(r,0));
+ async function observe(){const ui=snapshot(root,doc,win),db=await openIndexedStorage(scoped,'aga-studio-rule-workshop-v1');try{const record=await db.read('draft:rule-workshop');return {...ui,saved:record?{version:record.version,revision:record.revision,sha256:await digest(win,new win.TextEncoder().encode(record.payload)),docs:JSON.parse(record.payload)}:null,profileAbsent:await db.read('profile:player')===null,publicationAbsent:await db.read('content:published')===null};}finally{db.close();}}
+ function accept(e,o){const i=session.observations.length,r={id:current()?.id,event:e,observation:o};if(!acceptStep(i,r,session.observations.at(-1))){attempt=r;throw Error('Observed state did not meet '+r.id);}session.observations.push(r);session.pending=null;attempt=null;persist();}
+ copy.addEventListener('click',async()=>{try{await win.navigator.clipboard.writeText(report.value);status.textContent='Report copied.';}catch{report.hidden=false;report.focus();report.select();}});
+ restart.addEventListener('click',e=>{if(e.isTrusted&&!busy){win.sessionStorage.removeItem(RKEY);win.location.reload();}});
+ find.addEventListener('click',e=>{if(e.isTrusted&&!busy&&highlighted)highlighted.scrollIntoView({block:'center'});});
+ finish.addEventListener('click',e=>{if(e.isTrusted)doc.activeElement?.blur();});
+ render();
+ try{if(!device.touchPoints||device.width>600)throw Error('Use a touch-capable phone in portrait orientation.');if(session.deliveries.length>=2||(!session.pending&&session.deliveries.length!==0)||(session.pending&&session.deliveries.length!==1))throw Error('Unexpected navigation. Restart the test.');const delivery=await measureDelivery(win,loadedScript);session.deliveries.push({delivery,timeOrigin:win.performance.timeOrigin,navigation:win.performance.getEntriesByType('navigation')[0]?.type??'unknown'});persist();if(delivery.status!=='measured'||!session.deliveries.every(d=>same(d.delivery,delivery)))throw Error('Reviewed page delivery could not be measured');await wait(()=>!!button(root,'Duplicate rule'));const o=await observe();if(session.pending)accept(session.pending,o);else if(!matchesState(-1,o,null))throw Error('Initial editor state differs');ready=true;render(true);}catch(e){fail(e);return;}
+ function guard(e){const s=current(),t=e.type==='click'?e.target?.closest?.('button'):e.target;if(!t||!root.contains(t))return;if(e.type==='change'&&t.type==='search')return;if(e.type==='input'&&t.type!=='search')return;
+  const target=s?controlFor(root,doc,s):null;
+  const stop=()=>{e.preventDefault();e.stopImmediatePropagation();if(e.type!=='click'&&originals.has(t))t.value=originals.get(t);warning='Use the highlighted control for this step.';render();};
+  if(!ready||busy||error||!s||target!==t||typeOf(s)!==e.type||!e.isTrusted||t.disabled||e.type==='click'&&e.pointerType!=='touch'){stop();return;}
+  if(e.type==='input'&&t.value!==s.value)return; // native search typing is incremental
+  if(s.value!==undefined&&t.value!==s.value){stop();return;}
+  const event={type:e.type,trusted:true,pointerType:typeof e.pointerType==='string'?e.pointerType:null,control:s.button??s.label,branch:s.branch??null,ordinal:s.ordinal??0,value:s.value??null,disabled:t.disabled,timeOrigin:win.performance.timeOrigin};busy=true;warning='';
+  void(async()=>{try{await nextTask();if(s.id==='save')await wait(()=>root.querySelector('[role=status]')?.textContent==='Saved rule draft · revision 0'&&!root.inert);accept(event,await observe());busy=false;render(true);}catch(e){fail(e);}})();}
+ for(const type of ['click','change','input'])root.addEventListener(type,guard,true);
+ reload.addEventListener('click',e=>{if(!ready||busy||error||current()?.id!=='reload'||!e.isTrusted||e.pointerType!=='touch')return;busy=true;const event={type:'click',trusted:true,pointerType:'touch',control:'Reload and verify',branch:null,ordinal:0,value:null,disabled:false,timeOrigin:win.performance.timeOrigin};void(async()=>{try{const o=await observe();if(!matchesState(18,o,session.observations.at(-1)?.observation))throw Error('Pre-reload state differs');session.pending=event;persist();win.location.reload();}catch(e){fail(e);}})();});
+}
+function bootFailure(doc,win,error){doc.querySelector('#verification-status').textContent=String(error);doc.querySelector('#instructions').textContent='Restart this test to create a new isolated run.';doc.querySelector('#restart').addEventListener('click',e=>{if(e.isTrusted){win.sessionStorage.removeItem(RKEY);win.location.reload();}});}
+
+try{const session=makeSession(window,AGA_BUILD);const indexedDB=scopedFactory(window.indexedDB,session.run);
+modules["packages/content-schema/src/registry.js"]=(()=>{
+const segment = /^[a-z][a-z0-9-]{0,31}$/;
+const idPattern = /^[a-z][a-z0-9-]{0,31}:[a-z][a-z0-9-]{0,31}:[a-z][a-z0-9-]{0,63}$/;
+const fieldName = /^[a-z][a-zA-Z0-9]{0,31}$/;
+const reserved = new Set(['constructor', 'prototype', '__proto__']);
+function isDefinitionId(value) {
+    return typeof value === 'string' && idPattern.test(value);
+}
+function plain(value) {
+    if (!value || typeof value !== 'object' || ![null, Object.prototype].includes(Object.getPrototypeOf(value)))
+        throw new TypeError('Expected plain record');
+    const result = Object.create(null);
+    for (const key of Reflect.ownKeys(value)) {
+        if (typeof key !== 'string' || reserved.has(key))
+            throw new TypeError('Invalid record key');
+        const desc = Object.getOwnPropertyDescriptor(value, key);
+        if (!desc || !('value' in desc) || !desc.enumerable)
+            throw new TypeError('Expected enumerable data property');
+        result[key] = desc.value;
+    }
+    return result;
+}
+function exact(record, keys) {
+    if (Object.keys(record).length !== keys.length || keys.some(k => !Object.hasOwn(record, k)))
+        throw new TypeError('Unexpected or missing field');
+}
+function array(value, max) {
+    if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype || value.length > max || Reflect.ownKeys(value).length !== value.length + 1)
+        throw new TypeError('Invalid array');
+    const result = [];
+    for (let i = 0; i < value.length; i++) {
+        const desc = Object.getOwnPropertyDescriptor(value, String(i));
+        if (!desc || !('value' in desc))
+            throw new TypeError('Invalid array element');
+        result.push(desc.value);
+    }
+    return result;
+}
+function readRule(input) {
+    const r = plain(input);
+    if (typeof r.name !== 'string' || !fieldName.test(r.name) || reserved.has(r.name))
+        throw new TypeError('Invalid field name');
+    if (r.type === 'ref' || r.type === 'refs') {
+        exact(r, ['name', 'type', 'target', 'edge']);
+        if (typeof r.target !== 'string' || !segment.test(r.target) || (r.edge !== 'dependency' && r.edge !== 'link'))
+            throw new TypeError('Invalid reference rule');
+        return Object.freeze({ name: r.name, type: r.type, target: r.target, edge: r.edge });
+    }
+    exact(r, ['name', 'type']);
+    if (r.type !== 'text' && r.type !== 'integer' && r.type !== 'boolean')
+        throw new TypeError('Unknown field type');
+    return Object.freeze({ name: r.name, type: r.type });
+}
+function readSchema(input) {
+    const r = plain(input);
+    exact(r, ['kind', 'version', 'fields']);
+    if (typeof r.kind !== 'string' || !segment.test(r.kind) || typeof r.version !== 'number' || !Number.isSafeInteger(r.version) || r.version < 1)
+        throw new TypeError('Invalid schema identity');
+    const fields = array(r.fields, 64).map(readRule);
+    if (new Set(fields.map(f => f.name)).size !== fields.length)
+        throw new TypeError('Duplicate schema field');
+    return Object.freeze({ kind: r.kind, version: r.version, fields: Object.freeze(fields) });
+}
+function readValue(rule, value) {
+    if (rule.type === 'text' && typeof value === 'string' && value.length <= 4096 && value.trim().length > 0)
+        return value;
+    if (rule.type === 'integer' && typeof value === 'number' && Number.isSafeInteger(value))
+        return value;
+    if (rule.type === 'boolean' && typeof value === 'boolean')
+        return value;
+    if (rule.type === 'ref' || rule.type === 'refs') {
+        const check = (v) => {
+            if (!isDefinitionId(v) || v.split(':')[1] !== rule.target)
+                throw new TypeError('Invalid reference: ' + rule.name);
+            return v;
+        };
+        if (rule.type === 'ref')
+            return check(value);
+        const refs = array(value, 256).map(check);
+        if (new Set(refs).size !== refs.length)
+            throw new TypeError('Duplicate reference: ' + rule.name);
+        return Object.freeze(refs);
+    }
+    throw new TypeError('Invalid field: ' + rule.name);
+}
+/** Schemas are installed by trusted engine modules; content only supplies data. */
+function createSchemaRegistry(inputs) {
+    const schemas = new Map();
+    for (const input of array(inputs, 256)) {
+        const schema = readSchema(input);
+        const key = schema.kind + ':' + schema.version;
+        if (schemas.has(key))
+            throw new TypeError('Duplicate schema: ' + key);
+        schemas.set(key, schema);
+    }
+    for (const schema of schemas.values())
+        for (const rule of schema.fields) {
+            if ((rule.type === 'ref' || rule.type === 'refs') && ![...schemas.values()].some(s => s.kind === rule.target))
+                throw new TypeError('Unknown target kind: ' + rule.target);
+        }
+    function parse(input) {
+        const r = plain(input);
+        exact(r, ['id', 'kind', 'version', 'fields']);
+        if (!isDefinitionId(r.id) || typeof r.kind !== 'string' || r.id.split(':')[1] !== r.kind || typeof r.version !== 'number' || !Number.isSafeInteger(r.version))
+            throw new TypeError('Invalid definition identity');
+        const schema = schemas.get(r.kind + ':' + r.version);
+        if (!schema)
+            throw new TypeError('Unsupported schema version or kind');
+        const values = plain(r.fields);
+        exact(values, schema.fields.map(f => f.name));
+        const fields = Object.create(null);
+        for (const rule of schema.fields)
+            fields[rule.name] = readValue(rule, values[rule.name]);
+        return Object.freeze({ id: r.id, kind: r.kind, version: r.version, fields: Object.freeze(fields) });
+    }
+    function parseCatalog(input) {
+        const seen = new Set();
+        return Object.freeze(array(input, 10000).map(raw => {
+            const def = parse(raw);
+            if (seen.has(def.id))
+                throw new TypeError('Duplicate definition: ' + def.id);
+            seen.add(def.id);
+            return def;
+        }));
+    }
+    return Object.freeze({ parse, parseCatalog, schema: (kind, version) => schemas.get(kind + ':' + version) });
+}
+
+return Object.freeze({isDefinitionId,readValue,createSchemaRegistry});
+})();
+modules["packages/effect-system/src/expressions.js"]=(()=>{
+const units = ['scalar', 'points', 'seconds', 'distance', 'count', 'per-second'];
+const variables = ['owner-health', 'target-health', 'owner-max-health', 'target-max-health'];
+const bound = 10n ** 18n;
+const abs = (n) => n < 0n ? -n : n;
+function rational(n, d) {
+    if (d === 0n)
+        throw new RangeError('Division by zero');
+    if (d < 0n) {
+        n = -n;
+        d = -d;
+    }
+    let a = abs(n), b = d;
+    while (b !== 0n) {
+        const t = a % b;
+        a = b;
+        b = t;
+    }
+    n /= a;
+    d /= a;
+    if (abs(n) > bound || d > bound)
+        throw new RangeError('Expression magnitude limit');
+    return { n, d };
+}
+function decimal(v) {
+    if (typeof v !== 'string' || !/^-?(?:0|[1-9][0-9]{0,11})(?:\.[0-9]{1,6})?$/.test(v))
+        throw new TypeError('Invalid exact decimal');
+    const [, fraction = ''] = v.split('.');
+    return rational(BigInt(v.replace('.', '')), 10n ** BigInt(fraction.length));
+}
+function record(v, keys) {
+    if (!v || typeof v !== 'object' || ![Object.prototype, null].includes(Object.getPrototypeOf(v)) || Reflect.ownKeys(v).length !== keys.length)
+        throw new TypeError('Invalid expression record');
+    const out = Object.create(null);
+    for (const k of keys) {
+        const d = Object.getOwnPropertyDescriptor(v, k);
+        if (!d || !('value' in d))
+            throw new TypeError('Invalid expression field');
+        out[k] = d.value;
+    }
+    return out;
+}
+function kind(v) { return v && typeof v === 'object' ? Object.getOwnPropertyDescriptor(v, 'kind')?.value : undefined; }
+function compile(input, depth, budget) {
+    if (depth > 12 || --budget.left < 0)
+        throw new RangeError('Expression complexity limit');
+    const k = kind(input);
+    if (k === 'literal') {
+        const r = record(input, ['kind', 'unit', 'value']);
+        if (!units.includes(r.unit))
+            throw new TypeError('Unknown unit');
+        const value = decimal(r.value);
+        return { unit: r.unit, run: () => value };
+    }
+    if (k === 'variable') {
+        const r = record(input, ['kind', 'name']);
+        if (!variables.includes(r.name))
+            throw new TypeError('Unknown variable');
+        const name = r.name;
+        return { unit: 'points', run: values => { const v = Object.hasOwn(values, name) ? values[name] : undefined; if (typeof v !== 'number' || !Number.isSafeInteger(v) || v < 0 || v > 1e9)
+                throw new TypeError('Missing or invalid variable: ' + name); return rational(BigInt(v), 1n); } };
+    }
+    if (k !== 'add' && k !== 'subtract' && k !== 'multiply' && k !== 'divide')
+        throw new TypeError('Unsupported expression operation');
+    const r = record(input, ['kind', 'left', 'right']);
+    const l = compile(r.left, depth + 1, budget), h = compile(r.right, depth + 1, budget);
+    let unit;
+    if (k === 'add' || k === 'subtract') {
+        if (l.unit !== h.unit)
+            throw new TypeError('Unit mismatch');
+        unit = l.unit;
+    }
+    else if (k === 'multiply') {
+        if (l.unit === 'scalar')
+            unit = h.unit;
+        else if (h.unit === 'scalar')
+            unit = l.unit;
+        else if ((l.unit === 'seconds' && h.unit === 'per-second') || (h.unit === 'seconds' && l.unit === 'per-second'))
+            unit = 'count';
+        else
+            throw new TypeError('Unsupported unit product');
+    }
+    else {
+        if (h.unit === 'scalar')
+            unit = l.unit;
+        else if (l.unit === h.unit)
+            unit = 'scalar';
+        else if (l.unit === 'count' && h.unit === 'seconds')
+            unit = 'per-second';
+        else if (l.unit === 'count' && h.unit === 'per-second')
+            unit = 'seconds';
+        else
+            throw new TypeError('Unsupported unit quotient');
+    }
+    return { unit, run: values => { const a = l.run(values), b = h.run(values); return k === 'add' ? rational(a.n * b.d + b.n * a.d, a.d * b.d) : k === 'subtract' ? rational(a.n * b.d - b.n * a.d, a.d * b.d) : k === 'multiply' ? rational(a.n * b.n, a.d * b.d) : rational(a.n * b.d, a.d * b.n); } };
+}
+/** Compiled closures are trusted implementation artifacts, not authored executable data. */
+function compileExpression(input) {
+    const node = compile(input, 1, { left: 127 });
+    return Object.freeze({ unit: node.unit, evaluate: (values) => { const v = node.run(values); return Object.freeze({ numerator: v.n.toString(), denominator: v.d.toString(), unit: node.unit }); } });
+}
+function compileComparison(input) {
+    const r = record(input, ['operator', 'left', 'right']);
+    const op = r.operator;
+    if (op !== 'lt' && op !== 'lte' && op !== 'eq' && op !== 'ne' && op !== 'gte' && op !== 'gt')
+        throw new TypeError('Unsupported comparison');
+    const budget = { left: 127 }, l = compile(r.left, 1, budget), h = compile(r.right, 1, budget);
+    if (l.unit !== h.unit)
+        throw new TypeError('Comparison unit mismatch');
+    return Object.freeze({ evaluate: (values) => { const a = l.run(values), b = h.run(values), delta = a.n * b.d - b.n * a.d; return op === 'lt' ? delta < 0n : op === 'lte' ? delta <= 0n : op === 'eq' ? delta === 0n : op === 'ne' ? delta !== 0n : op === 'gte' ? delta >= 0n : delta > 0n; } });
+}
+/** Positive integer effect amounts retain M1 contract; exact half-up once at the boundary. */
+function compileAmount(input) {
+    const node = compile(input, 1, { left: 127 });
+    if (node.unit !== 'points')
+        throw new TypeError('Effect amount requires points');
+    return Object.freeze({ evaluate: (values) => { const { n, d } = node.run(values); if (n < 0n)
+            throw new RangeError('Negative effect amount'); const rounded = (2n * n + d) / (2n * d); if (rounded < 1n || rounded > 1000000000n)
+            throw new RangeError('Effect amount outside bounds'); return Number(rounded); } });
+}
+
+return Object.freeze({compileExpression,compileComparison,compileAmount});
+})();
+modules["packages/effect-system/src/rules.js"]=(()=>{
+const {isDefinitionId}=modules["packages/content-schema/src/registry.js"];
+const {compileAmount, compileComparison}=modules["packages/effect-system/src/expressions.js"];
+const EVENTS = ['action', 'attack', 'cast', 'hit', 'periodic-tick', 'damage-taken', 'round-start', 'round-end'];
+const SCOPES = ['owner-source', 'owner-target', 'any'];
+const SELECTORS = ['self', 'event-source', 'event-target', 'allies', 'enemies'];
+const DAMAGE = ['physical', 'fire', 'cold', 'electric', 'water', 'earth', 'acid', 'light', 'force', 'holy', 'dark', 'soul'];
+const token = /^[a-z0-9][a-z0-9-]{0,95}$/;
+const validToken = (v) => typeof v === 'string' && token.test(v);
+function record(v, keys) {
+    if (!v || typeof v !== 'object' || Array.isArray(v) || Object.keys(v).length !== keys.length || keys.some(k => !Object.hasOwn(v, k)))
+        throw new TypeError('Invalid rule record');
+    return v;
+}
+function choice(v, values) {
+    if (typeof v !== 'string' || !values.includes(v))
+        throw new TypeError('Unsupported rule choice');
+    return v;
+}
+function integer(v, min, max) {
+    if (typeof v !== 'number' || !Number.isSafeInteger(v) || v < min || v > max)
+        throw new RangeError('Invalid rule integer');
+    return v;
+}
+function list(v, max) {
+    if (!Array.isArray(v) || v.length > max)
+        throw new RangeError('Invalid rule list');
+    return v;
+}
+function condition(v) {
+    const kind = v?.kind;
+    if (kind === 'compare') {
+        const r = record(v, ['kind', 'comparison']);
+        return Object.freeze({ kind, comparison: compileComparison(r.comparison) });
+    }
+    if (kind === 'target-health-below') {
+        const r = record(v, ['kind', 'value']);
+        return Object.freeze({ kind, value: integer(r.value, 0, 1_000_000_000) });
+    }
+    if (kind === 'event-tag' || kind === 'target-tag') {
+        const r = record(v, ['kind', 'tag']);
+        if (!validToken(r.tag))
+            throw new TypeError('Invalid condition tag');
+        return Object.freeze({ kind, tag: r.tag });
+    }
+    throw new TypeError('Unsupported condition');
+}
+function operation(v) {
+    const kind = v?.kind;
+    if (kind === 'calculated-damage') {
+        const r = record(v, ['kind', 'amount', 'damageType']);
+        return Object.freeze({ kind, amount: compileAmount(r.amount), damageType: choice(r.damageType, DAMAGE) });
+    }
+    if (kind === 'calculated-heal') {
+        const r = record(v, ['kind', 'amount']);
+        return Object.freeze({ kind, amount: compileAmount(r.amount) });
+    }
+    if (kind === 'increase-damage') {
+        const r = record(v, ['kind', 'amount', 'damageType']);
+        return Object.freeze({ kind, amount: integer(r.amount, 0, 1_000_000), damageType: choice(r.damageType, DAMAGE) });
+    }
+    if (kind === 'damage') {
+        const r = record(v, ['kind', 'amount', 'damageType']);
+        return Object.freeze({ kind, amount: integer(r.amount, 1, 1_000_000_000), damageType: choice(r.damageType, DAMAGE) });
+    }
+    if (kind === 'heal') {
+        const r = record(v, ['kind', 'amount']);
+        return Object.freeze({ kind, amount: integer(r.amount, 1, 1_000_000_000) });
+    }
+    throw new TypeError('Unsupported operation');
+}
+function parseRule(v) {
+    const limited = v !== null && typeof v === 'object' && Object.hasOwn(v, 'limit');
+    const keys = ['id', 'priority', 'trigger', 'conditions', 'selector', 'operations'];
+    const r = record(v, limited ? [...keys, 'limit'] : keys);
+    if (!isDefinitionId(r.id) || r.id.split(':')[1] !== 'rule')
+        throw new TypeError('Invalid rule ID');
+    const trigger = record(r.trigger, ['event', 'scope']);
+    const operations = list(r.operations, 8).map(operation);
+    if (!operations.length)
+        throw new TypeError('Empty operations');
+    return Object.freeze({ ...(limited ? { limit: integer(r.limit, 1, 128) } : {}), id: r.id, priority: integer(r.priority, -1000, 1000), trigger: Object.freeze({ event: choice(trigger.event, EVENTS), scope: choice(trigger.scope, SCOPES) }), conditions: Object.freeze(list(r.conditions, 16).map(condition)), selector: choice(r.selector, SELECTORS), operations: Object.freeze(operations) });
+}
+/** Authored rule input is bounded JSON, not executable JavaScript. */
+function parseRules(text) {
+    if (typeof text !== 'string' || text.length > 128000)
+        throw new RangeError('Rule text limit');
+    const r = record(JSON.parse(text), ['version', 'rules']);
+    if (r.version !== 1)
+        throw new TypeError('Unsupported rule version');
+    const rules = list(r.rules, 128).map(parseRule);
+    if (new Set(rules.map(x => x.id)).size !== rules.length)
+        throw new TypeError('Duplicate rule ID');
+    return Object.freeze(rules.sort((a, b) => a.priority - b.priority || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)));
+}
+function tagsValid(tags) { return Array.isArray(tags) && tags.length <= 64 && tags.every(validToken); }
+/** Caller supplies authoritative eligible actors and legal source bindings. Intents never mutate or dispatch events. */
+function evaluateRules(text, context) {
+    return compileRuleEvaluator(text)(context);
+}
+/** Trusted caller may charge shared dispatch budgets; no authored callbacks. */
+function compileRuleEvaluator(text) {
+    const rules = parseRules(text);
+    return (context, charge = () => { }) => {
+        const { event, ownerId, sourceDefinitionId } = context;
+        if (!isDefinitionId(sourceDefinitionId) || !validToken(ownerId) || !validToken(event.id) || !EVENTS.includes(event.kind) || !tagsValid(event.tags) || !Array.isArray(context.actors) || context.actors.length > 128)
+            throw new TypeError('Invalid rule context');
+        const actors = [...context.actors].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+        const byId = new Map();
+        for (const a of actors) {
+            if (!validToken(a.id) || !validToken(a.team) || typeof a.eligible !== 'boolean' || !tagsValid(a.tags) || byId.has(a.id))
+                throw new TypeError('Invalid or duplicate actor');
+            integer(a.health, 0, 1_000_000_000);
+            if (a.maxHealth !== undefined)
+                integer(a.maxHealth, a.health, 1_000_000_000);
+            byId.set(a.id, a);
+        }
+        const owner = byId.get(ownerId);
+        if (!owner || !byId.has(event.sourceId) || (event.targetId !== null && !byId.has(event.targetId)))
+            throw new TypeError('Unknown event actor');
+        const intents = [];
+        for (const rule of rules) {
+            charge(1);
+            if (rule.trigger.event !== event.kind || (rule.trigger.scope === 'owner-source' && event.sourceId !== ownerId) || (rule.trigger.scope === 'owner-target' && event.targetId !== ownerId))
+                continue;
+            let matchedTargets = 0;
+            for (const target of actors) {
+                if (matchedTargets === (rule.limit ?? 128))
+                    break;
+                charge(1);
+                if (!target.eligible || !(rule.selector === 'self' ? target.id === ownerId : rule.selector === 'event-source' ? target.id === event.sourceId : rule.selector === 'event-target' ? target.id === event.targetId : rule.selector === 'allies' ? target.team === owner.team && target.id !== ownerId : target.team !== owner.team))
+                    continue;
+                const values = { 'owner-health': owner.health, 'target-health': target.health, ...(owner.maxHealth === undefined ? {} : { 'owner-max-health': owner.maxHealth }), ...(target.maxHealth === undefined ? {} : { 'target-max-health': target.maxHealth }) };
+                if (!rule.conditions.every(c => { charge(c.kind === 'compare' ? 127 : 1); return c.kind === 'compare' ? c.comparison.evaluate(values) : c.kind === 'target-health-below' ? target.health < c.value : c.kind === 'event-tag' ? event.tags.includes(c.tag) : target.tags.includes(c.tag); }))
+                    continue;
+                matchedTargets++;
+                for (const op of rule.operations) {
+                    charge(op.kind === 'calculated-damage' || op.kind === 'calculated-heal' ? 127 : 1, 1);
+                    const resolved = op.kind === 'calculated-damage' ? Object.freeze({ kind: 'damage', amount: op.amount.evaluate(values), damageType: op.damageType }) : op.kind === 'calculated-heal' ? Object.freeze({ kind: 'heal', amount: op.amount.evaluate(values) }) : op;
+                    intents.push(Object.freeze({ ruleId: rule.id, sourceDefinitionId, ownerId, eventId: event.id, targetId: target.id, operation: resolved }));
+                }
+            }
+        }
+        return Object.freeze(intents);
+    };
+}
+/** Apply additive increases to the matching damage component of one resolved hit and target. */
+function increasedDamageComponent(base, damageType, eventId, targetId, intents) {
+    integer(base, 0, 1_000_000_000);
+    choice(damageType, DAMAGE);
+    let bps = 0n;
+    for (const intent of intents) {
+        const op = intent.operation;
+        if (intent.eventId === eventId && intent.targetId === targetId && op.kind === 'increase-damage' && op.damageType === damageType)
+            bps += BigInt(op.amount);
+    }
+    const value = (BigInt(base) * (10000n + bps)) / 10000n;
+    if (value > 1000000000n)
+        throw RangeError('Damage component exceeds point limit');
+    return Number(value);
+}
+
+return Object.freeze({parseRules,evaluateRules,compileRuleEvaluator,increasedDamageComponent});
+})();
+modules["packages/persistence/src/storage-record.js"]=(()=>{
+function fields(value, names) {
+    if (!value || typeof value !== 'object' || ![Object.prototype, null].includes(Object.getPrototypeOf(value)) || Reflect.ownKeys(value).length !== names.length)
+        throw new TypeError('Invalid storage record');
+    const out = Object.create(null);
+    for (const name of names) {
+        const d = Object.getOwnPropertyDescriptor(value, name);
+        if (!d || !d.enumerable || !('value' in d))
+            throw new TypeError('Invalid storage field: ' + name);
+        out[name] = d.value;
+    }
+    return out;
+}
+function storageKey(value) {
+    if (typeof value !== 'string' || !/^(profile|draft|lab|content):[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(value) || value !== value.trim())
+        throw new TypeError('Invalid storage key');
+    return value;
+}
+function revision(value) {
+    if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0)
+        throw new TypeError('Invalid storage revision');
+    return value === 0 ? 0 : value;
+}
+function payload(value) {
+    if (typeof value !== 'string' || value.length > 1048576)
+        throw new TypeError('Invalid storage payload size');
+    JSON.parse(value); // opaque JSON; caller validates domain schema before use
+    return value;
+}
+function readStorageRecord(value) {
+    if (value === undefined)
+        return null;
+    const r = fields(value, ['version', 'revision', 'payload']);
+    if (r.version !== 1)
+        throw new TypeError('Unsupported storage record version');
+    return Object.freeze({ version: 1, revision: revision(r.revision), payload: payload(r.payload) });
+}
+function prepareStorageWrites(input) {
+    if (!Array.isArray(input) || Object.getPrototypeOf(input) !== Array.prototype || input.length < 1 || input.length > 32 || Reflect.ownKeys(input).length !== input.length + 1)
+        throw new TypeError('Invalid storage batch');
+    const keys = new Set(), writes = [];
+    for (let i = 0; i < input.length; i++) {
+        const d = Object.getOwnPropertyDescriptor(input, String(i));
+        if (!d || !d.enumerable || !('value' in d))
+            throw new TypeError('Invalid storage write');
+        const r = fields(d.value, ['key', 'expected', 'payload']);
+        const key = storageKey(r.key), expected = r.expected === null ? null : revision(r.expected);
+        if (keys.has(key))
+            throw new TypeError('Duplicate storage key');
+        keys.add(key);
+        writes.push(Object.freeze({ key, expected, payload: payload(r.payload) }));
+    }
+    return Object.freeze(writes);
+}
+function nextStorageRecord(current, write) {
+    if ((current?.revision ?? null) !== write.expected)
+        throw new RangeError('Stale storage revision');
+    if (current?.revision === Number.MAX_SAFE_INTEGER)
+        throw new RangeError('Storage revision exhausted');
+    return Object.freeze({ version: 1, revision: current === null ? 0 : current.revision + 1, payload: write.payload });
+}
+
+return Object.freeze({storageKey,readStorageRecord,prepareStorageWrites,nextStorageRecord});
+})();
+modules["packages/persistence/browser/indexeddb.js"]=(()=>{
+const {storageKey, readStorageRecord, prepareStorageWrites, nextStorageRecord}=modules["packages/persistence/src/storage-record.js"];
+const STORE = 'records';
+/** Private local storage only; injected factory permits actual browser testing. */
+function openIndexedStorage(factory, name = 'aga-local-v1') {
+    if (!/^aga-[a-z0-9-]{1,64}$/.test(name) || name !== name.trim())
+        throw new TypeError('Invalid database name');
+    return new Promise((resolve, reject) => {
+        const req = factory.open(name, 1);
+        let blocked = false;
+        req.onblocked = () => { blocked = true; reject(new Error('Storage upgrade blocked')); };
+        req.onupgradeneeded = () => {
+            if (blocked) {
+                req.transaction.abort();
+                return;
+            }
+            req.result.createObjectStore(STORE);
+        };
+        req.onerror = () => reject(req.error ?? new Error('Storage open failed'));
+        req.onsuccess = () => {
+            if (blocked) {
+                req.result.close();
+                return;
+            }
+            resolve(adapter(req.result));
+        };
+    });
+}
+function adapter(db) {
+    let closed = false;
+    function close() { closed = true; db.close(); }
+    db.onversionchange = close;
+    function transaction(mode) {
+        if (closed)
+            throw new Error('Storage closed');
+        return db.transaction(STORE, mode);
+    }
+    function read(input) {
+        const key = storageKey(input);
+        return new Promise((resolve, reject) => {
+            const tx = transaction('readonly');
+            let value = null, failure;
+            tx.oncomplete = () => resolve(value);
+            tx.onabort = () => reject(failure ?? tx.error ?? new Error('Storage read aborted'));
+            const req = tx.objectStore(STORE).get(key);
+            req.onsuccess = () => {
+                try {
+                    value = readStorageRecord(req.result);
+                }
+                catch (error) {
+                    failure = error;
+                    tx.abort();
+                }
+            };
+        });
+    }
+    function write(input) {
+        const writes = prepareStorageWrites(input);
+        return new Promise((resolve, reject) => {
+            const tx = transaction('readwrite'), store = tx.objectStore(STORE);
+            const results = [];
+            let failure;
+            tx.oncomplete = () => resolve(Object.freeze(results));
+            tx.onabort = () => reject(failure ?? tx.error ?? new Error('Storage write aborted'));
+            function abort(error) { failure = error; tx.abort(); }
+            function step(i) {
+                const item = writes[i];
+                if (!item)
+                    return;
+                try {
+                    const req = store.get(item.key);
+                    req.onsuccess = () => {
+                        try {
+                            const record = nextStorageRecord(readStorageRecord(req.result), item);
+                            const put = store.put(record, item.key);
+                            put.onsuccess = () => { results.push(record); step(i + 1); };
+                        }
+                        catch (error) {
+                            abort(error);
+                        }
+                    };
+                }
+                catch (error) {
+                    abort(error);
+                }
+            }
+            step(0);
+        });
+    }
+    return Object.freeze({ read, write, close });
+}
+
+return Object.freeze({openIndexedStorage});
+})();
+modules["apps/creator-studio/src/rule-draft.js"]=(()=>{
+const {compileRuleEvaluator, increasedDamageComponent, parseRules}=modules["packages/effect-system/src/rules.js"];
+const {isDefinitionId}=modules["packages/content-schema/src/registry.js"];
+function template(index, slug) {
+    const rule = { id: 'owner:rule:' + slug + '-1', priority: 0, trigger: { event: 'hit', scope: 'owner-source' },
+        conditions: [{ kind: 'event-tag', tag: 'spell' }], selector: 'event-target', operations: [{ kind: 'increase-damage', damageType: 'fire', amount: 500 }], limit: 1 };
+    if (index === 1) {
+        rule.conditions = [{ kind: 'target-health-below', value: 50 }];
+        rule.operations = [{ kind: 'damage', damageType: 'fire', amount: 8 }, { kind: 'heal', amount: 2 }];
+    }
+    return { name: index === 1 ? 'Conditional strike' : 'Fire spell modifier', source: 'owner:feat:' + slug, branches: [rule] };
+}
+function quickCompatible(d) {
+    const b = d.branches[0], c = b?.conditions[0], op = b?.operations[0];
+    return d.branches.length === 1 && b?.trigger.event === 'hit' && b.trigger.scope === 'owner-source' &&
+        b.selector === 'event-target' && b.conditions.length === 1 && c?.kind === 'event-tag' && c.tag === 'spell' &&
+        b.operations.length === 1 && op?.kind === 'increase-damage' && b.limit === 1;
+}
+function validateDraft(d) {
+    if (!d || typeof d.name !== 'string' || !d.name.trim() || d.name.length > 100 || !isDefinitionId(d.source) ||
+        !Array.isArray(d.branches) || d.branches.length < 1 || d.branches.length > 16)
+        throw Error('Check rule name, source or branch count.');
+    for (const b of d.branches) {
+        if (!Number.isSafeInteger(b.limit) || b.limit < 1 || b.limit > 128 ||
+            !b.conditions.every(c => ['event-tag', 'target-tag', 'target-health-below'].includes(c.kind)) ||
+            !b.operations.every(o => ['damage', 'heal', 'increase-damage'].includes(o.kind)))
+            throw Error('Unsupported block in this editor.');
+    }
+    const text = JSON.stringify({ version: 1, rules: d.branches });
+    parseRules(text);
+    return text;
+}
+function duplicateDraft(d, slug) {
+    const copy = structuredClone(d);
+    copy.name = (copy.name.slice(0, 95) + ' copy');
+    copy.source = 'owner:' + d.source.split(':')[1] + ':' + slug;
+    copy.branches.forEach((b, i) => b.id = 'owner:rule:' + slug + '-' + (i + 1));
+    validateDraft(copy);
+    return copy;
+}
+function previewDraft(d, event, spell, health) {
+    const ctx = { ownerId: 'player', sourceDefinitionId: d.source, event: { id: 'sample', kind: event, sourceId: 'player', targetId: 'enemy', tags: spell ? ['spell'] : ['attack'] },
+        actors: [{ id: 'player', team: 'a', eligible: true, tags: [], health: 100 }, { id: 'enemy', team: 'b', eligible: true, tags: ['enemy'], health }] };
+    const intents = compileRuleEvaluator(validateDraft(d))(ctx);
+    return { intents, fire: increasedDamageComponent(100, 'fire', 'sample', 'enemy', intents), cold: increasedDamageComponent(100, 'cold', 'sample', 'enemy', intents) };
+}
+
+return Object.freeze({template,quickCompatible,validateDraft,duplicateDraft,previewDraft});
+})();
+modules["apps/creator-studio/src/rule-workshop.js"]=(()=>{
+/// <reference lib="dom" />
+const {openIndexedStorage}=modules["packages/persistence/browser/indexeddb.js"];
+const {duplicateDraft, previewDraft, quickCompatible, template, validateDraft}=modules["apps/creator-studio/src/rule-draft.js"];
+const root = document.querySelector('#rule-tools');
+const el = (tag, text = '') => { const n = document.createElement(tag); n.textContent = text; return n; };
+const nameId = () => 'r-' + crypto.randomUUID().slice(0, 18);
+const damage = ['physical', 'fire', 'cold', 'electric', 'water', 'earth', 'acid', 'light', 'force', 'holy', 'dark', 'soul'];
+const events = ['action', 'attack', 'cast', 'hit', 'periodic-tick', 'damage-taken', 'round-start', 'round-end'];
+async function start() {
+    const db = await openIndexedStorage(indexedDB, 'aga-studio-rule-workshop-v1');
+    const key = 'draft:rule-workshop', record = await db.read(key);
+    let revision = record?.revision ?? null;
+    let docs = record ? JSON.parse(record.payload) : [template(0, 'ember')];
+    if (!Array.isArray(docs) || !docs.length || docs.length > 64)
+        throw Error('Invalid stored rule collection');
+    docs.forEach(validateDraft);
+    let selected = 0, advanced = !quickCompatible(docs[0]), query = '', sampleSpell = true, sampleEvent = 'hit', sampleHealth = 40;
+    const undo = [];
+    const message = el('p');
+    message.setAttribute('role', 'status');
+    function change(fn) { undo.push({ docs: structuredClone(docs), selected }); if (undo.length > 32)
+        undo.shift(); fn(); message.textContent = 'Unsaved changes'; }
+    function draw() {
+        const current = docs[selected], bar = el('section'), form = el('section'), test = el('section');
+        function field(parent, label, control) { const l = el('label', label); l.append(control); parent.append(l); }
+        function input(parent, label, value, set) {
+            const i = el('input');
+            i.type = typeof value === 'number' ? 'number' : 'text';
+            i.value = String(value);
+            i.onchange = () => { change(() => set(i.value)); draw(); };
+            field(parent, label, i);
+        }
+        function choice(parent, label, values, value, set) {
+            const c = el('select');
+            for (const v of values) {
+                const o = el('option', v);
+                o.value = v;
+                c.append(o);
+            }
+            c.value = value;
+            c.onchange = () => { set(c.value); draw(); };
+            field(parent, label, c);
+            return c;
+        }
+        function button(parent, label, fn, disabled = false) { const b = el('button', label); b.type = 'button'; b.disabled = disabled; b.onclick = fn; parent.append(b); }
+        function edit(fn) { change(fn); draw(); }
+        const search = el('input');
+        search.type = 'search';
+        search.value = query;
+        field(bar, 'Search rules', search);
+        const list = el('div');
+        bar.append(list);
+        function results() {
+            list.replaceChildren();
+            docs.forEach((d, i) => {
+                if (d.name.toLowerCase().includes(query.toLowerCase()))
+                    button(list, d.name, () => {
+                        selected = i;
+                        advanced = !quickCompatible(d);
+                        draw();
+                    }, i === selected);
+            });
+        }
+        search.oninput = () => { query = search.value; results(); };
+        results();
+        function add(doc) { if (docs.length >= 64) {
+            message.textContent = 'Rule limit reached.';
+            return;
+        } edit(() => { docs.push(doc); selected = docs.length - 1; query = ''; advanced = !quickCompatible(doc); }); }
+        button(bar, 'New Fire spell modifier', () => add(template(0, nameId())));
+        button(bar, 'New conditional strike', () => add(template(1, nameId())));
+        button(bar, 'Duplicate rule', () => { try {
+            add(duplicateDraft(current, nameId()));
+        }
+        catch (e) {
+            message.textContent = String(e);
+        } });
+        button(bar, 'Undo change', () => { const old = undo.pop(); docs = old.docs; selected = old.selected; advanced = !quickCompatible(docs[selected]); draw(); message.textContent = 'Change undone. Save to retain it.'; }, !undo.length);
+        form.append(el('h2', advanced ? 'Advanced rules' : 'Quick modifier'));
+        input(form, 'Rule name', current.name, s => current.name = s);
+        button(form, advanced ? 'Quick mode' : 'Advanced mode', () => { if (advanced && !quickCompatible(current)) {
+            message.textContent = 'This rule uses advanced blocks. All blocks are preserved.';
+            return;
+        } advanced = !advanced; draw(); });
+        const num = (s) => s.trim() === '' ? NaN : Number(s);
+        function effect(parent, o) {
+            if (o.kind !== 'heal')
+                choice(parent, 'Damage component', damage, o.damageType, s => change(() => o.damageType = s));
+            if (o.kind === 'increase-damage')
+                input(parent, 'Increased damage (%)', o.amount / 100, s => { const n = num(s) * 100; o.amount = Math.abs(n - Math.round(n)) < 1e-8 ? Math.round(n) : NaN; });
+            else
+                input(parent, 'Amount (points)', o.amount, s => o.amount = num(s));
+        }
+        if (!advanced)
+            effect(form, current.branches[0].operations[0]);
+        else {
+            input(form, 'Source definition', current.source, s => current.source = s);
+            current.branches.forEach((b, idx) => {
+                const section = el('fieldset');
+                section.append(el('legend', 'Branch ' + (idx + 1)));
+                form.append(section);
+                choice(section, 'When', events, b.trigger.event, s => change(() => b.trigger.event = s));
+                choice(section, 'Source scope', ['owner-source', 'owner-target', 'any'], b.trigger.scope, s => change(() => b.trigger.scope = s));
+                choice(section, 'Target', ['self', 'event-source', 'event-target', 'allies', 'enemies'], b.selector, s => change(() => b.selector = s));
+                input(section, 'Priority', b.priority, s => b.priority = num(s));
+                input(section, 'Target limit per event', b.limit, s => b.limit = num(s));
+                b.conditions.forEach((c, i) => {
+                    choice(section, 'If', ['event-tag', 'target-tag', 'target-health-below'], c.kind, s => change(() => b.conditions[i] = s === 'target-health-below' ? { kind: s, value: 50 } : { kind: s, tag: 'spell' }));
+                    if (c.kind === 'target-health-below')
+                        input(section, 'Health below', c.value, s => c.value = num(s));
+                    else
+                        input(section, 'Required tag', c.tag, s => c.tag = s);
+                    button(section, 'Remove condition', () => edit(() => b.conditions.splice(i, 1)));
+                });
+                button(section, 'Add condition', () => edit(() => b.conditions.push({ kind: 'event-tag', tag: 'spell' })), b.conditions.length >= 16);
+                b.operations.forEach((o, i) => {
+                    choice(section, 'Then', ['damage', 'heal', 'increase-damage'], o.kind, s => change(() => b.operations[i] = s === 'heal' ? { kind: s, amount: 1 } : { kind: s, amount: s === 'damage' ? 1 : 500, damageType: 'fire' }));
+                    effect(section, o);
+                    button(section, 'Remove effect', () => edit(() => b.operations.splice(i, 1)), b.operations.length === 1);
+                });
+                button(section, 'Add effect', () => edit(() => b.operations.push({ kind: 'heal', amount: 1 })), b.operations.length >= 8);
+                button(section, 'Remove branch', () => edit(() => current.branches.splice(idx, 1)), current.branches.length === 1);
+            });
+            button(form, 'Add branch', () => edit(() => { const b = template(1, nameId()).branches[0]; current.branches.push(b); }), current.branches.length >= 16);
+        }
+        test.append(el('h2', 'Test event'));
+        choice(test, 'Sample event', events, sampleEvent, s => sampleEvent = s);
+        choice(test, 'Damage source', ['Spell', 'Attack'], sampleSpell ? 'Spell' : 'Attack', s => sampleSpell = s === 'Spell');
+        const hp = el('input');
+        hp.type = 'number';
+        hp.value = String(sampleHealth);
+        hp.onchange = () => { sampleHealth = num(hp.value); draw(); };
+        field(test, 'Sample target Health', hp);
+        const result = el('p');
+        test.append(result);
+        let valid = true;
+        try {
+            const r = previewDraft(current, sampleEvent, sampleSpell, sampleHealth);
+            result.textContent = 'Base 100 each · Fire ' + r.fire + ' · Cold ' + r.cold + ' · ' + r.intents.length + ' matched effects.';
+            for (const intent of r.intents)
+                test.append(el('p', intent.ruleId + ' · ' + intent.operation.kind + ' ' + intent.operation.amount + (intent.operation.kind === 'increase-damage' ? ' basis points' : ' points') + ' → ' + intent.targetId));
+            docs.forEach(validateDraft);
+        }
+        catch (e) {
+            valid = false;
+            result.textContent = 'Check the rule or sample values. ' + String(e);
+        }
+        button(form, 'Save rule draft', () => {
+            void (async () => {
+                root.inert = true;
+                try {
+                    docs.forEach(validateDraft);
+                    const rows = await db.write([{ key, expected: revision, payload: JSON.stringify(docs) }]);
+                    revision = rows[0].revision;
+                    message.textContent = 'Saved rule draft · revision ' + revision;
+                }
+                catch (e) {
+                    message.textContent = 'Save failed. ' + String(e);
+                }
+                finally {
+                    root.inert = false;
+                }
+            })();
+        }, !valid);
+        root.replaceChildren(bar, form, test, message);
+    }
+    draw();
+    window.addEventListener('pagehide', e => { if (!e.persisted)
+        db.close(); });
+}
+void start().catch(e => { root.textContent = 'Rule drafts unavailable. ' + String(e); });
+
+return Object.freeze({});
+})();
+void runRuleVerification(document,window,AGA_BUILD,modules,session,indexedDB,loadedScript).catch(e=>bootFailure(document,window,e));}catch(e){bootFailure(document,window,e);}
+})();
+</script></body></html>
