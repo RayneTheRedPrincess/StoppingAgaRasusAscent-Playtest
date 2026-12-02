@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uUEvLptWOBUs/8dl1nHaHQUyzujhRD+woluGZ/WbbUI='; style-src 'sha256-IUk1jEv42QI43Zmo1Ce8elq1uxETGL61KRZTA4GGrF0='; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'"><title>Creator Studio static artwork verification</title><style>:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#15151a;color:#f2eadc}*{box-sizing:border-box}body{margin:0 auto;padding:12px;max-width:56rem}header,section,form{background:#222129;border:1px solid #514b48;border-radius:12px;padding:16px;min-width:0}main{display:grid;gap:12px;margin-top:12px}h1,h2,h3,p,dd,small{overflow-wrap:anywhere}h1,h2,h3{line-height:1.25;margin-top:0}.eyebrow{color:#dfb879}label{display:block;margin:10px 0}input,select,button{font:inherit;min-height:44px;max-width:100%;border:1px solid #827461;border-radius:6px;background:#302e35;color:inherit;padding:8px 12px}input,select{width:100%;display:block;margin-top:4px}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button[aria-pressed=true]{border:2px solid #dfb879;background:#3c3328}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f2cc89;outline-offset:2px}.catalog-results{list-style:none;padding:0;display:grid;gap:8px}.catalog-results button{display:block;text-align:left;width:100%;overflow-wrap:anywhere}.catalog-results small{display:block;color:#d3c5ac}.catalog-paging{display:flex;gap:8px;flex-wrap:wrap}dd{margin:0 0 8px 12px}@media(min-width:720px){main{grid-template-columns:1fr 1fr}form{grid-column:2}}
+
+dialog{color:inherit;background:#222129;border:1px solid #827461;width:min(32rem,95vw);max-height:90vh;overflow:auto;padding:0}dialog::backdrop{background:#101014cc}dialog input[type=checkbox]{width:44px}dialog [aria-invalid=true]{border-color:#ff9387}dialog button{margin:4px}
+
+#batch-tools{margin-top:12px} #batch-tools input[type=checkbox]{display:inline-block;width:44px;vertical-align:middle;margin-left:8px} #batch-tools button{margin:4px} #batch-tools [aria-label="Batch preview"]{overflow-wrap:anywhere} #batch-tools select[multiple]{min-height:88px}
+
+#asset-tools{margin-top:12px} #asset-tools canvas{display:block;max-width:100%;height:auto} #asset-tools button{margin:4px} #asset-tools [role="status"]{overflow-wrap:anywhere}
+
+#report{width:100%;min-height:12rem;font:inherit} [hidden]{display:none!important} #guide p{margin:8px 0} #guide a{display:inline-block;color:#dfb879;padding:12px} #guide button{margin:4px} #asset-tools canvas{min-width:96px;image-rendering:pixelated}
+</style></head><body><header id="guide"><h1>Static artwork check</h1><p id="instructions" aria-live="polite">Checking the reviewed page…</p><p id="verification-status" role="status"></p><a id="download-fixture" download="aga-test.png" hidden>Download test PNG</a><button id="run-fixtures" type="button" hidden>Run bundled checks</button><button id="restart" type="button" disabled>Restart this test</button><button id="copy" type="button">Copy report</button><textarea id="report" readonly hidden aria-label="Verification report"></textarea></header><aside id="asset-tools" inert></aside><script>"use strict";
+const AGA_BUILD={"sourceRevision":"e065e82e922932d79d17c2aa859d9afdfa65e2e3","compiledSha256":{"packages/validation/src/static-image.js":"452439d94e8ed443a98fec760cccc503a8807f302d676e81e44c32a150d18ad2","apps/creator-studio/src/asset-panel.js":"c4595ce1ecaee870563021f8e5c9edf88fb5e28a29930dea9b08deca52e6de54"},"runnerSha256":"19cca1b6c2b5f64b4287cfb3788c21ceb93460066532e360cbd5c414019efa7d","fixtureSha256":"df94c05231bce545234a4c7caf1cbddc91ca866aaeaa20d04046c1dd12644842","templateSha256":"7fc0124435117a14d89e1ea20dda0bfd4afd5cf84b896152798b919dd88291d4","styleSha256":"2149358c4bf8d90238dd99a8d427bc7a5ab5bb111318beb5291653038186ac5d","id":"584743ec413d387285ec211cde0113c544b259f4b23935426df0291911153b85"};
+(()=>{const modules=Object.create(null);const loadedScript=document.currentScript?.textContent;
+modules["packages/validation/src/static-image.js"]=(()=>{
+const MAX_ASSET_BYTES = 8_000_000;
+const IMAGE_LIMITS = Object.freeze({ bytes: MAX_ASSET_BYTES, dimension: 4096, pixels: 8_388_608, altLength: 240 });
+function invalid(message) { throw new Error(message); }
+function dimensions(w, h) {
+    if (!Number.isSafeInteger(w) || !Number.isSafeInteger(h) || w < 1 || h < 1 || w > IMAGE_LIMITS.dimension || h > IMAGE_LIMITS.dimension || w * h > IMAGE_LIMITS.pixels)
+        invalid('Image dimensions exceed the allowed bounds.');
+    return { width: w, height: h };
+}
+function text(b, i, n) { return String.fromCharCode(...b.subarray(i, i + n)); }
+function crc(b, start, end) { let c = 0xffffffff; for (let i = start; i < end; i++) {
+    c ^= b[i];
+    for (let j = 0; j < 8; j++)
+        c = (c >>> 1) ^ ((c & 1) ? 0xedb88320 : 0);
+} return (c ^ 0xffffffff) >>> 0; }
+function png(b, v) {
+    let i = 8, count = 0, w = 0, h = 0, depth = 0, colour = 0, palette = false, data = false, endedData = false;
+    const single = new Set();
+    while (i < b.length) {
+        if (++count > 4096 || i + 12 > b.length)
+            invalid('Invalid PNG chunk structure.');
+        const n = v.getUint32(i), type = text(b, i + 4, 4), p = i + 8, end = p + n;
+        if (end + 4 > b.length)
+            invalid('Truncated PNG chunk.');
+        if (['acTL', 'fcTL', 'fdAT'].includes(type))
+            invalid('Animated PNG is not allowed.');
+        if (crc(b, i + 4, end) !== v.getUint32(end))
+            invalid('Invalid PNG checksum.');
+        if (count === 1) {
+            if (type !== 'IHDR' || n !== 13)
+                invalid('Invalid PNG header.');
+            w = v.getUint32(p);
+            h = v.getUint32(p + 4);
+            dimensions(w, h);
+            depth = b[p + 8];
+            colour = b[p + 9];
+            const depths = { 0: [1, 2, 4, 8, 16], 2: [8, 16], 3: [1, 2, 4, 8], 4: [8, 16], 6: [8, 16] };
+            if (!depths[colour]?.includes(depth) || b[p + 10] !== 0 || b[p + 11] !== 0 || ![0, 1].includes(b[p + 12]))
+                invalid('Unsupported PNG header.');
+        }
+        else if (type === 'IDAT') {
+            if (endedData || (colour === 3 && !palette))
+                invalid('Invalid PNG image data order.');
+            data = true;
+        }
+        else if (type === 'IEND') {
+            if (n !== 0 || !data || end + 4 !== b.length)
+                invalid('Invalid PNG ending or trailing data.');
+            return dimensions(w, h);
+        }
+        else {
+            if (data)
+                endedData = true;
+            // Only bounded raster/color metadata. Text, embedded documents and unknown chunks are refused.
+            const fixed = { gAMA: 4, cHRM: 32, sRGB: 1, pHYs: 9 };
+            if (data || single.has(type))
+                invalid('Unsupported PNG chunk order.');
+            single.add(type);
+            if (type === 'PLTE') {
+                if (!n || n % 3 || n > 768 || colour === 0 || colour === 4 || (colour === 3 && n / 3 > 2 ** depth))
+                    invalid('Invalid PNG palette.');
+                palette = true;
+            }
+            else if (type === 'tRNS') {
+                if (!((colour === 0 && n === 2) || (colour === 2 && n === 6) || (colour === 3 && palette && n > 0 && n <= 256)))
+                    invalid('Invalid PNG transparency.');
+            }
+            else if (!Object.hasOwn(fixed, type) || n !== fixed[type])
+                invalid('Unsupported PNG metadata or chunk. Export a plain static image.');
+        }
+        i = end + 4;
+    }
+    return invalid('PNG is missing its ending.');
+}
+function jpeg(b, v) {
+    let i = 2, w = 0, h = 0, frame = false, scan = false, inScan = false, count = 0;
+    while (i < b.length) {
+        if (inScan) {
+            while (i < b.length && b[i] !== 255)
+                i++;
+            if (i === b.length)
+                break;
+            const mark = i;
+            while (i < b.length && b[i] === 255)
+                i++;
+            const code = b[i];
+            if (code === 0 || (code !== undefined && code >= 0xd0 && code <= 0xd7)) {
+                i++;
+                continue;
+            }
+            i = mark;
+            inScan = false;
+        }
+        if (++count > 4096 || b[i++] !== 255)
+            invalid('Invalid JPEG marker.');
+        while (b[i] === 255)
+            i++;
+        const m = b[i++];
+        if (m === 0xd9) {
+            if (!frame || !scan || i !== b.length)
+                invalid('Invalid JPEG ending or trailing data.');
+            return dimensions(w, h);
+        }
+        if (m === undefined || i + 2 > b.length)
+            invalid('Truncated JPEG.');
+        const n = v.getUint16(i), p = i + 2, end = i + n;
+        if (n < 2 || end > b.length)
+            invalid('Invalid JPEG segment length.');
+        if ([0xc0, 0xc1, 0xc2].includes(m)) {
+            if (frame || n < 8 || b[p] !== 8)
+                invalid('Unsupported JPEG frame.');
+            h = v.getUint16(p + 1);
+            w = v.getUint16(p + 3);
+            dimensions(w, h);
+            const components = b[p + 5];
+            if (![1, 3].includes(components) || n !== 8 + 3 * components)
+                invalid('Unsupported JPEG components.');
+            frame = true;
+        }
+        else if (m === 0xda) {
+            if (!frame || n < 6 || n !== 6 + 2 * b[p])
+                invalid('Invalid JPEG scan.');
+            scan = true;
+            inScan = true;
+        }
+        else if ([0xc4, 0xdb, 0xdd].includes(m)) {
+            if (n === 2 || (m === 0xdd && n !== 4))
+                invalid('Invalid JPEG table.');
+        }
+        else if (m === 0xe0) {
+            if (n !== 16 || text(b, p, 5) !== 'JFIF\0' || b[p + 12] !== 0 || b[p + 13] !== 0)
+                invalid('Unsupported JPEG application metadata.');
+        }
+        else if (m === 0xee) {
+            if (n !== 14 || text(b, p, 5) !== 'Adobe')
+                invalid('Unsupported JPEG application metadata.');
+        }
+        else
+            invalid('Unsupported JPEG metadata or marker. Export a plain static image.');
+        i = end;
+    }
+    return invalid('JPEG is missing its ending.');
+}
+function webp(b, v) {
+    if (b.length < 20 || v.getUint32(4, true) !== b.length - 8)
+        invalid('Invalid WebP container length.');
+    let i = 12, count = 0, extended = false, flags = 0, canvas, image, alpha = false;
+    const u24 = (p) => b[p] + 256 * b[p + 1] + 65536 * b[p + 2];
+    while (i < b.length) {
+        if (++count > 4096 || i + 8 > b.length)
+            invalid('Invalid WebP chunk.');
+        const type = text(b, i, 4), n = v.getUint32(i + 4, true), p = i + 8, end = p + n, next = end + (n % 2);
+        if (next > b.length || (n % 2 && b[end] !== 0))
+            invalid('Truncated WebP chunk.');
+        if (type === 'ANIM' || type === 'ANMF')
+            invalid('Animated WebP is not allowed.');
+        if (type === 'VP8X') {
+            if (count !== 1 || n !== 10)
+                invalid('Invalid WebP extended header.');
+            extended = true;
+            flags = b[p];
+            if (flags & 2)
+                invalid('Animated WebP is not allowed.');
+            if (flags & ~16 || b[p + 1] || b[p + 2] || b[p + 3])
+                invalid('Unsupported WebP metadata or flags.');
+            canvas = dimensions(1 + u24(p + 4), 1 + u24(p + 7));
+        }
+        else if (type === 'ALPH') {
+            if (!extended || !(flags & 16) || alpha || image || n < 2)
+                invalid('Invalid WebP alpha chunk.');
+            alpha = true;
+        }
+        else if (type === 'VP8 ') {
+            if (image || n < 10 || (b[p] & 1) || text(b, p + 3, 3) !== '\x9d\x01\x2a')
+                invalid('Invalid WebP lossy frame.');
+            image = dimensions(v.getUint16(p + 6, true) & 0x3fff, v.getUint16(p + 8, true) & 0x3fff);
+            if (extended && Boolean(flags & 16) !== alpha)
+                invalid('Invalid WebP alpha flags.');
+        }
+        else if (type === 'VP8L') {
+            if (image || alpha || n < 5 || b[p] !== 0x2f)
+                invalid('Invalid WebP lossless frame.');
+            const bits = v.getUint32(p + 1, true);
+            if (bits >>> 29)
+                invalid('Unsupported WebP version.');
+            image = dimensions((bits & 0x3fff) + 1, ((bits >>> 14) & 0x3fff) + 1);
+            if (extended && Boolean(flags & 16) !== Boolean(bits & 0x10000000))
+                invalid('Invalid WebP alpha flags.');
+        }
+        else
+            invalid('Unsupported WebP metadata or chunk. Export a plain static image.');
+        i = next;
+    }
+    if (!image || (canvas && (canvas.width !== image.width || canvas.height !== image.height)))
+        invalid('WebP dimensions do not match its frame.');
+    return image;
+}
+/** Structural preflight only. Actual image decoding is mandatory before accepting an import. */
+function inspectStaticImage(bytes, filename, declaredMime, altInput) {
+    if (!(bytes instanceof Uint8Array) || bytes.length < 12 || bytes.length > IMAGE_LIMITS.bytes)
+        invalid('Image file size is outside the allowed bounds.');
+    const alt = altInput.trim();
+    if (!alt || alt.length > IMAGE_LIMITS.altLength || /[\u0000-\u001f\u007f-\u009f<>]/u.test(alt))
+        invalid('Enter plain alternative text (1–240 characters).');
+    const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    let format, size;
+    if ([137, 80, 78, 71, 13, 10, 26, 10].every((x, i) => bytes[i] === x)) {
+        format = 'png';
+        size = png(bytes, v);
+    }
+    else if (bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) {
+        format = 'jpeg';
+        size = jpeg(bytes, v);
+    }
+    else if (text(bytes, 0, 4) === 'RIFF' && text(bytes, 8, 4) === 'WEBP') {
+        format = 'webp';
+        size = webp(bytes, v);
+    }
+    else
+        return invalid('Only static PNG, JPEG and WebP images are accepted. SVG, GIF, scripts and other formats are rejected.');
+    const mime = `image/${format}`;
+    const ext = filename.toLowerCase().split('.').at(-1);
+    if (!filename || filename.length > 255 || /[\\/\u0000-\u001f]/u.test(filename) || !(format === 'jpeg' ? ext === 'jpg' || ext === 'jpeg' : ext === format) || (declaredMime !== '' && declaredMime !== mime))
+        invalid('File extension or MIME type does not match its image bytes.');
+    return Object.freeze({ format, mime, ...size, bytes: bytes.length, alt });
+}
+
+return Object.freeze({MAX_ASSET_BYTES,IMAGE_LIMITS,inspectStaticImage});
+})();
+modules["apps/creator-studio/src/asset-panel.js"]=(()=>{
+/// <reference lib="dom" />
+const {IMAGE_LIMITS, inspectStaticImage}=modules["packages/validation/src/static-image.js"];
+/** No raw image URL or markup is created. Only a bounded, successfully decoded raster reaches the canvas. */
+async function prepareLocalAsset(file, alt, decode) {
+    if (!Number.isSafeInteger(file.size) || file.size < 12 || file.size > IMAGE_LIMITS.bytes)
+        throw Error('Image file size is outside the allowed bounds.');
+    const raw = await file.arrayBuffer();
+    if (raw.byteLength !== file.size)
+        throw Error('Image file size changed.');
+    const bytes = new Uint8Array(raw), info = inspectStaticImage(bytes, file.name, file.type, alt);
+    const bitmap = await decode(new Blob([raw], { type: info.mime }));
+    if (bitmap.width !== info.width || bitmap.height !== info.height) {
+        bitmap.close();
+        throw Error('Decoded dimensions do not match the validated image.');
+    }
+    return { info, bitmap };
+}
+function mountAssetPanel(root, decode = blob => createImageBitmap(blob)) {
+    const doc = root.ownerDocument, section = doc.createElement('section');
+    section.setAttribute('aria-label', 'Static asset import');
+    const heading = doc.createElement('h2');
+    heading.textContent = 'Static artwork';
+    const help = doc.createElement('p');
+    help.textContent = 'Import plain PNG, JPEG or WebP. Maximum 8 MB, 4096 pixels per side and 8,388,608 total pixels. Export without metadata or animation. Preview only; nothing is published or saved across reload.';
+    const fileLabel = doc.createElement('label');
+    fileLabel.textContent = 'Image file';
+    const input = doc.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/png,image/jpeg,image/webp';
+    fileLabel.append(input);
+    const altLabel = doc.createElement('label');
+    altLabel.textContent = 'Alternative text';
+    const alt = doc.createElement('input');
+    alt.type = 'text';
+    alt.maxLength = IMAGE_LIMITS.altLength;
+    alt.required = true;
+    altLabel.append(alt);
+    const submit = doc.createElement('button');
+    submit.type = 'button';
+    submit.textContent = 'Import and preview';
+    const clear = doc.createElement('button');
+    clear.type = 'button';
+    clear.textContent = 'Clear preview';
+    clear.disabled = true;
+    const status = doc.createElement('p');
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    status.textContent = 'No image imported.';
+    const preview = doc.createElement('div');
+    preview.setAttribute('aria-label', 'Accepted image preview');
+    let serial = 0, current = null;
+    clear.onclick = () => { serial++; current = null; preview.replaceChildren(); status.textContent = 'Preview cleared.'; clear.disabled = true; submit.disabled = false; input.disabled = false; alt.disabled = false; };
+    submit.onclick = () => {
+        const file = input.files?.[0];
+        if (!file) {
+            status.textContent = 'Choose an image file first.';
+            return;
+        }
+        const request = ++serial;
+        submit.disabled = true;
+        input.disabled = true;
+        alt.disabled = true;
+        status.textContent = 'Checking image…';
+        void (async () => {
+            try {
+                const { info, bitmap } = await prepareLocalAsset(file, alt.value, decode);
+                try {
+                    if (request !== serial)
+                        return;
+                    const canvas = doc.createElement('canvas'), scale = Math.min(1, 768 / Math.max(info.width, info.height));
+                    canvas.width = Math.max(1, Math.round(info.width * scale));
+                    canvas.height = Math.max(1, Math.round(info.height * scale));
+                    canvas.setAttribute('role', 'img');
+                    canvas.setAttribute('aria-label', info.alt);
+                    canvas.textContent = info.alt;
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx)
+                        throw Error('Image preview unavailable.');
+                    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+                    const details = doc.createElement('p');
+                    details.textContent = `${info.format.toUpperCase()} · ${info.width} × ${info.height} · ${info.bytes} bytes`;
+                    preview.replaceChildren(canvas, details);
+                    current = info;
+                    clear.disabled = false;
+                    status.textContent = 'Image accepted. ' + info.alt;
+                }
+                finally {
+                    bitmap.close();
+                }
+            }
+            catch (e) {
+                if (request === serial)
+                    status.textContent = 'Image rejected. ' + (e instanceof Error ? e.message : 'Unable to decode image.') + (current ? ' Previous preview retained.' : '');
+            }
+            finally {
+                if (request === serial) {
+                    submit.disabled = false;
+                    input.disabled = false;
+                    alt.disabled = false;
+                }
+            }
+        })();
+    };
+    section.append(heading, help, fileLabel, altLabel, submit, clear, status, preview);
+    root.replaceChildren(section);
+}
+
+return Object.freeze({prepareLocalAsset,mountAssetPanel});
+})();
+const fixtures={"plain.png":{"mime":"image/png","data":"iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAAFUlEQVR4nGO8FCDHwMDAwMDAxAADABdwAURiJKXIAAAAAElFTkSuQmCC"},"plain.jpg":{"mime":"image/jpeg","data":"/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAACAAMDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwChRRRXyp96f//Z"},"progressive.jpg":{"mime":"image/jpeg","data":"/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wgARCAACAAMDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAT/xAAUAQEAAAAAAAAAAAAAAAAAAAAF/9oADAMBAAIQAxAAAAGcFPf/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAEFAn//xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oACAEDAQE/AX//xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oACAECAQE/AX//xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAY/An//xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAE/IX//2gAMAwEAAgADAAAAEPf/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oACAEDAQE/EH//xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oACAECAQE/EH//xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAE/EH//2Q=="},"plain.webp":{"mime":"image/webp","data":"UklGRjwAAABXRUJQVlA4IDAAAADwAQCdASoDAAIAAUAmJaACdLoB+AAETAAA/ueL//nYNiXa8c//tLP1LP1LP8VAAAA="},"lossless.webp":{"mime":"image/webp","data":"UklGRh4AAABXRUJQVlA4TBEAAAAvAkAAEAdQqErXo3iBiOh/AAA="},"alpha.webp":{"mime":"image/webp","data":"UklGRl4AAABXRUJQVlA4WAoAAAAQAAAAAgAAAQAAQUxQSAcAAAAAeHh4eHh4AFZQOCAwAAAA8AEAnQEqAwACAAFAJiWgAnS6AfgABEwAAP7ni//52DYl2vHP/7Sz9Sz9Sz/FQAAA"},"animated.png":{"mime":"image/png","data":"iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAACGFjVEwAAAACAAAAAPONk3AAAAAaZmNUTAAAAAAAAAADAAAAAgAAAAAAAAAAAAEACgAAP7ZcWAAAABVJREFUeJxjvBQgx8DAwMDAwMQAAwAXcAFEYiSlyAAAABpmY1RMAAAAAQAAAAMAAAACAAAAAAAAAAAAAQAKAACkxbaMAAAAGWZkQVQAAAACeJxjZEg5wcDAwMDAwMQAAwAUjAEwhJMuiQAAAABJRU5ErkJggg=="},"animated.webp":{"mime":"image/webp","data":"UklGRsYAAABXRUJQVlA4WAoAAAACAAAAAgAAAQAAQU5JTQYAAAAAAAAAAABBTk1GSAAAAAAAAAAAAAIAAAEAAGQAAAJWUDggMAAAADABAJ0BKgMAAgABQCYloAADcAD+54v//+dg/+9H/pj50///aWf/9lY//0rH8KgAAEFOTUZKAAAAAAAAAAAAAgAAAQAAZAAAAFZQOCAyAAAANAEAnQEqAwACAAAAJiWgAANwAP7xTa//+ysf/6Vj//Ssfskf//U4//6yv//mV/spAAA="},"animated.gif":{"mime":"image/gif","data":"R0lGODlhAwACAIEAANJQHgAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQACgAAACwAAAAAAwACAAAIBgABCBwYEAAh+QQBCgABACwAAAAAAwACAIEAZMgAAAAAAAAAAAAIBgABCBwYEAA7"},"huge.png":{"mime":"image/png","data":"iVBORw0KGgoAAAANSUhEUgAAEAEAAAABCAIAAAA+gZcVAAAAI0lEQVR4nO3BAQ0AAADCoPdPbQ43oAAAAAAAAAAAAAAAgAcDMAQAAfU3Lf4AAAAASUVORK5CYII="},"metadata.png":{"mime":"image/png","data":"iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAAHXRFWHRjb21tZW50ADxzY3JpcHQ+dGVzdDwvc2NyaXB0Pjg1S9kAAAAVSURBVHicY7wUIMfAwMDAwMDEAAMAF3ABRGIkpcgAAAAASUVORK5CYII="},"script.png":{"mime":"image/png","data":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxzY3JpcHQ+dGVzdDwvc2NyaXB0Pjwvc3ZnPg=="}};
+/* Test-only recorder. The real asset panel owns validation, decoding and the preview. */
+const ALT='Orange rectangle';
+const fixtureCases=[
+ {id:'picker-png',fixture:'plain.png',format:'PNG',alpha:255,native:true},
+ {id:'jpeg',fixture:'plain.jpg',format:'JPEG',alpha:255},
+ {id:'progressive-jpeg',fixture:'progressive.jpg',format:'JPEG',alpha:255},
+ {id:'webp',fixture:'plain.webp',format:'WEBP',alpha:255},
+ {id:'lossless-webp',fixture:'lossless.webp',format:'WEBP',alpha:120},
+ {id:'alpha-webp',fixture:'alpha.webp',format:'WEBP',alpha:120},
+ {id:'animated-png',fixture:'animated.png',reject:'Animated PNG is not allowed.'},
+ {id:'animated-webp',fixture:'animated.webp',reject:'Animated WebP is not allowed.'},
+ {id:'animated-gif',fixture:'animated.gif',reject:'Only static PNG, JPEG and WebP images are accepted.'},
+ {id:'embedded-metadata',fixture:'metadata.png',reject:'Unsupported PNG metadata or chunk.'},
+ {id:'script-disguise',fixture:'script.png',reject:'Only static PNG, JPEG and WebP images are accepted.'},
+ {id:'dimensions',fixture:'huge.png',reject:'Image dimensions exceed the allowed bounds.'},
+ {id:'bytes',fixture:'plain.png',size:8000001,reject:'Image file size is outside the allowed bounds.'},
+ {id:'extension',fixture:'plain.png',name:'wrong.jpg',reject:'File extension or MIME type does not match its image bytes.'},
+ {id:'mime',fixture:'plain.png',mime:'image/jpeg',reject:'File extension or MIME type does not match its image bytes.'},
+ {id:'blank-alt',fixture:'plain.png',alt:'',reject:'Enter plain alternative text'},
+ {id:'long-alt',fixture:'plain.png',alt:'x'.repeat(241),reject:'Enter plain alternative text'},
+ {id:'unsafe-alt',fixture:'plain.png',alt:'<unsafe>',reject:'Enter plain alternative text'},
+ {id:'checksum',fixture:'plain.png',corrupt:true,reject:'Invalid PNG checksum.'}
+];
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function fixtureBytes(win,fixtures,c){if(c.size)return new Uint8Array(c.size);const b=Uint8Array.from(win.atob(fixtures[c.fixture].data),ch=>ch.charCodeAt(0));if(c.corrupt)b[41]^=1;return b;}
+async function sha(win,bytes){return Array.from(new Uint8Array(await win.crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');}
+async function expectedInput(win,fixtures,c){const bytes=fixtureBytes(win,fixtures,c);return {name:c.name??c.fixture,mime:c.mime??fixtures[c.fixture].mime,bytes:bytes.length,sha256:await sha(win,bytes),alt:c.alt??ALT};}
+function inputMatches(c,actual,expected){return actual&&actual.bytes===expected.bytes&&actual.sha256===expected.sha256&&actual.alt===expected.alt&&(c.native?/\.png$/i.test(actual.name)&&(actual.mime===''||actual.mime==='image/png'):actual.name===expected.name&&actual.mime===expected.mime);}
+function pixelMatches(p,alpha){return Array.isArray(p)&&p.length===24&&p.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=255&&Math.abs(n-[210,80,30,alpha][i%4])<=(i%4===3?1:8));}
+function acceptedPreview(p,c,expected){return p&&p.width===3&&p.height===2&&p.role==='img'&&p.alt===expected.alt&&p.details===`${c.format} · 3 × 2 · ${expected.bytes} bytes`&&pixelMatches(p.pixels,c.alpha);}
+function acceptAssetCheck(c,record,expected,previous){const {event,input,before,after,decodeCalls,sameCanvas,picker}=record;
+ if(record.id!==c.id||!event||event.type!=='click'||event.button!=='Import and preview'||event.disabled!==false||event.trusted!==Boolean(c.native)||!inputMatches(c,input,expected)||!after.fits||!after.safe||!after.controlsReady||after.canvasCount!==1||!same(before.preview,previous)||!before.safe)return false;
+ if(c.native&&(!picker||picker.trusted!==true||picker.type!=='change'||picker.sha256!==input.sha256||picker.name!==input.name||picker.bytes!==input.bytes||picker.mime!==input.mime||before.preview!==null))return false;
+ if(c.reject)return decodeCalls===0&&sameCanvas===true&&after.status.startsWith('Image rejected. '+c.reject)&&after.status.endsWith(' Previous preview retained.')&&previous!==null&&same(after.preview,previous)&&after.clearDisabled===false;
+ return decodeCalls===1&&sameCanvas===false&&after.status==='Image accepted. '+expected.alt&&after.clearDisabled===false&&acceptedPreview(after.preview,c,expected);
+}
+function acceptClear(record,previous){return record.id==='clear'&&record.event?.type==='click'&&record.event.button==='Clear preview'&&record.event.trusted===true&&record.event.disabled===false&&same(record.before.preview,previous)&&previous!==null&&record.after.preview===null&&record.after.canvasCount===0&&record.after.status==='Preview cleared.'&&record.after.safe&&record.after.fits&&record.after.controlsReady&&record.after.clearDisabled===true&&record.decodeCalls===0;}
+async function measureDelivery(win,loadedScript){try{if(win.location.protocol!=='https:'||!win.crypto?.subtle)throw Error('HTTPS required');const url=new URL(win.location.href);url.hash='';const response=await win.fetch(url.href,{method:'GET',mode:'same-origin',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:win.AbortSignal.timeout(10000)});if(!response.ok||response.url!==url.href)throw Error('Response mismatch');const bytes=await response.arrayBuffer();if(bytes.byteLength>256000)throw Error('Bound');const html=new win.TextDecoder('utf-8',{fatal:true}).decode(bytes),embedded=html.match(/<script>([\s\S]*?)<\/script>/g);if(!loadedScript||embedded?.length!==1||embedded[0].slice(8,-9)!==loadedScript)throw Error('Script mismatch');return {status:'measured',bytes:bytes.byteLength,sha256:await sha(win,bytes)};}catch{return {status:'unavailable'};}}
+async function runAssetVerification(doc,win,identity,modules,fixtures,loadedScript){
+ const root=doc.querySelector('#asset-tools'),instructions=doc.querySelector('#instructions'),status=doc.querySelector('#verification-status'),report=doc.querySelector('#report'),download=doc.querySelector('#download-fixture'),run=doc.querySelector('#run-fixtures'),restart=doc.querySelector('#restart'),copy=doc.querySelector('#copy');
+ const {mountAssetPanel}=modules['apps/creator-studio/src/asset-panel.js'];
+ let observations=[],suiteEvent=null,selection=null,stage='loading',error='',delivery={status:'pending'},decodeTotal=0,running=false,lastEvent=null,attempt=null,epoch=0;
+ const count=fixtureCases.length+1;
+ const getButton=n=>[...root.querySelectorAll('button')].find(b=>b.textContent===n);
+ const file=()=>root.querySelector('input[type=file]'),alt=()=>root.querySelector('input[type=text]'),submit=()=>getButton('Import and preview'),clear=()=>getButton('Clear preview'),preview=()=>root.querySelector('[aria-label="Accepted image preview"]');
+ const snap=()=>{const canvas=preview().querySelector('canvas'),ctx=canvas?.getContext('2d');return {status:root.querySelector('[role=status]').textContent,preview:canvas?{width:canvas.width,height:canvas.height,role:canvas.getAttribute('role'),alt:canvas.getAttribute('aria-label'),details:preview().querySelector('p')?.textContent??'',pixels:Array.from(ctx.getImageData(0,0,canvas.width,canvas.height).data)}:null,canvasCount:preview().querySelectorAll('canvas').length,safe:root.querySelectorAll('img,iframe,object,embed,svg,script,video,audio,[src],[srcdoc]').length===0,fits:doc.documentElement.scrollWidth<=win.innerWidth,controlsReady:!submit().disabled&&!file().disabled&&!alt().disabled,clearDisabled:clear().disabled};};
+ const render=()=>{instructions.textContent=stage==='loading'?'Checking the reviewed page…':stage==='picker'?'Download the supplied PNG once. Use Image file to select it from Downloads, then tap Import and preview. Alternative text is already filled in.':stage==='suite'?'Tap Run bundled checks. The browser will test the remaining supplied fixtures automatically using the real importer.':stage==='running'?'Running bundled checks; no additional input needed.':stage==='clear'?'Tap Clear preview in Static artwork to finish.':stage==='done'?'All checks passed. Copy the report and return it.':'The test stopped. Copy a partial report or restart this test.';
+ status.textContent=`${observations.length}/${count} checks observed${error?' · '+error:stage==='picker'&&selection?' · PNG selected. Import now.':''}`;download.hidden=stage!=='picker';run.hidden=stage!=='suite';restart.disabled=running||stage==='loading'||delivery.status!=='measured';copy.disabled=delivery.status==='pending';report.value=JSON.stringify({schema:1,build:identity,delivery,device:{userAgent:win.navigator.userAgent,touchPoints:win.navigator.maxTouchPoints,width:win.innerWidth,height:win.innerHeight,devicePixelRatio:win.devicePixelRatio},suiteEvent,observations,lastAttempt:attempt,error,passed:stage==='done'&&observations.length===count&&!error&&delivery.status==='measured',scope:'owner-run native file selection and clear; bundled inputs and clicks automated in the actual browser; native raster decoding; no uploads or saves'});};
+ const reset=()=>{epoch++;observations=[];suiteEvent=null;selection=null;attempt=null;error='';decodeTotal=0;mountAssetPanel(root,blob=>{decodeTotal++;return win.createImageBitmap(blob);});alt().value=ALT;root.inert=false;stage='picker';render();};
+ const wait=async()=>{await Promise.resolve();for(let i=0;i<200;i++){if(!submit().disabled&&root.querySelector('[role=status]').textContent!=='Checking image…')return;await new Promise(r=>win.setTimeout(r,50));}throw Error('Image check timed out');};
+ const inputInfo=async(f)=>({name:f.name,mime:f.type,bytes:f.size,sha256:await sha(win,await f.arrayBuffer()),alt:alt().value});
+ const eventOf=(e,b)=>({type:e.type,trusted:e.isTrusted===true,pointerType:typeof e.pointerType==='string'?e.pointerType:null,button:b.textContent,disabled:b.disabled});
+ const previous=()=>observations.at(-1)?.after.preview??null;
+ async function record(c,event,before,node,decodes,input,picker=null){await wait();const result={id:c.id,event,input,picker,before,after:snap(),decodeCalls:decodeTotal-decodes,sameCanvas:node!==null&&node===preview().querySelector('canvas')};const exp=await expectedInput(win,fixtures,c);if(!acceptAssetCheck(c,result,exp,previous())){attempt=result;throw Error('Observed state did not meet '+c.id);}observations.push(result);attempt=null;error='';render();}
+ download.href='data:image/png;base64,'+fixtures['plain.png'].data;
+ copy.addEventListener('click',async()=>{try{await win.navigator.clipboard.writeText(report.value);status.textContent='Report copied.';}catch{report.hidden=false;report.focus();report.select();}});
+ restart.addEventListener('click',e=>{if(e.isTrusted&&!running&&delivery.status==='measured')reset();});
+ root.addEventListener('change',e=>{if(stage!=='picker'||e.target!==file()||!e.isTrusted)return;const f=file().files?.[0],token=++epoch;selection=null;error='';render();if(!f)return;void(async()=>{try{const exp=await expectedInput(win,fixtures,fixtureCases[0]);if(f.size!==exp.bytes)throw Error('Choose the supplied test PNG from Downloads.');const actual=await inputInfo(f);if(token!==epoch||stage!=='picker')return;if(!inputMatches(fixtureCases[0],{...actual,alt:ALT},exp))throw Error('Choose the supplied test PNG from Downloads.');selection={type:'change',trusted:true,name:actual.name,mime:actual.mime,bytes:actual.bytes,sha256:actual.sha256};error='';render();}catch(e){if(token===epoch){selection=null;error=e.message;render();}}})();});
+ root.addEventListener('click',e=>{const b=e.target?.closest?.('button');if(!b||!root.contains(b))return;const event=eventOf(e,b);if(stage==='running'&&b===submit()&&!e.isTrusted){lastEvent=event;return;}if(stage==='picker'&&b===submit()&&e.isTrusted&&!running){const f=file().files?.[0];if(!selection||!f||f.name!==selection.name||f.type!==selection.mime||f.size!==selection.bytes||alt().value!==ALT){e.preventDefault();e.stopImmediatePropagation();error='Select the supplied PNG and keep alternative text: '+ALT;render();return;}running=true;root.inert=true;const before=snap(),node=preview().querySelector('canvas'),decodes=decodeTotal,picker=selection;void(async()=>{try{const input=await inputInfo(f);await record(fixtureCases[0],event,before,node,decodes,input,picker);stage='suite';}catch(e){error=e.message;stage='failed';}finally{running=false;root.inert=false;render();}})();return;}
+ if(stage==='clear'&&b===clear()&&e.isTrusted&&!running){const before=snap(),decodes=decodeTotal;running=true;void(async()=>{try{/* A native click may drain microtasks before its target handler. Observe in the next task, after dispatch. */await new Promise(resolve=>win.setTimeout(resolve,0));const result={id:'clear',event,before,after:snap(),decodeCalls:decodeTotal-decodes};if(!acceptClear(result,previous())){attempt=result;throw Error('Clear preview failed');}observations.push(result);stage='done';error='';root.inert=true;}catch(e){error=e.message;stage='failed';}finally{running=false;render();}})();return;}
+ if(b===submit()||b===clear()){e.preventDefault();e.stopImmediatePropagation();}
+ },true);
+ run.addEventListener('click',e=>{if(!e.isTrusted||stage!=='suite'||running)return;suiteEvent=eventOf(e,run);stage='running';running=true;root.inert=true;render();void(async()=>{try{for(const c of fixtureCases.slice(1)){const bytes=fixtureBytes(win,fixtures,c),f=new win.File([bytes],c.name??c.fixture,{type:c.mime??fixtures[c.fixture].mime}),dt=new win.DataTransfer();dt.items.add(f);file().files=dt.files;alt().value=c.alt??ALT;const input=await inputInfo(file().files[0]),before=snap(),node=preview().querySelector('canvas'),decodes=decodeTotal;lastEvent=null;submit().click();await record(c,lastEvent,before,node,decodes,input);}stage='clear';}catch(e){error=e.message;stage='failed';}finally{running=false;root.inert=false;render();}})();});
+ render();delivery=await measureDelivery(win,loadedScript);if(delivery.status!=='measured'){stage='failed';error='Delivery measurement unavailable';render();return;}reset();
+}
+
+void runAssetVerification(document,window,AGA_BUILD,modules,fixtures,loadedScript);
+})();
+</script></body></html>
