@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YIjTrYC+9fkLRDpeAjAfUfuyDMEmMDs/RnZlI3e/1sc=' 'sha256-r1szdEHWyc55z7tPsWVkojqHP0u5d1O9nMDNstkRdK8=' 'sha256-/PGZybUnots2yR/e7A5RpxDKYf6Iv1HBLazvQ8gM9Mw=' 'sha256-Uy2jce0mV1iFTytus/OR8HRnKd5LeVbC/E2sOc8uT5Y=' 'sha256-91EPLlsu8jVa/LknpAR5Q1XNi2gOnOK3i9W7XLBwQL0=' 'sha256-gXnT3WRfbDn5ylAng3DzSsFL8kLLeStBdNoLmOCJVSA=' 'sha256-+BvCGwdxrkHY/tjNn3pkv7DepWTAY6KQzhBl6nbnEfY=' 'sha256-D2ZWlVz1Ikq+8XoBAq9F7YwK39pCxB3Qoz9zPpJvjEk=' 'sha256-VESNs//tEobK7c+cdxOhyTLj41iqG+1Be0GNVvWmGWI='; style-src 'sha256-EbiZPiFuGmedosBgWRDtzV0/hVUeIoMTGhpSJHdLCdY='; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><style>.combat-board{width:100%;table-layout:fixed;border-collapse:collapse;font-size:clamp(10px,2.7vw,16px);margin:12px 0}.combat-board caption{text-align:left;font-size:14px}.combat-board td{height:30px;text-align:center;border:1px solid #514b48;overflow-wrap:anywhere}.rule-inspection pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+
+.resonance-fortitude{color:#D7A348}.resonance-momentum{color:#31C8BD}.resonance-potency{color:#BB82E8}
+
+.resonance-color-amber{color:#D7A348}.resonance-color-turquoise{color:#31C8BD}.resonance-color-amethyst{color:#BB82E8}.resonance-color-silver{color:#d4d4d4}.resonance-color-red{color:#ff9292}.resonance-color-green{color:#a4e6a4}
+
+.combat-board button{min-height:44px;width:100%;padding:0;white-space:normal;overflow-wrap:anywhere;font-size:inherit}.combat-board button:focus-visible{outline:2px solid #D7A348;outline-offset:-2px}
+
+.combat-board-scroll{max-width:100%;overflow-x:auto}.combat-board{min-width:368px}.combat-board button{min-width:44px}
+
+body{font:16px system-ui,sans-serif;margin:auto;max-width:64rem;padding:12px}
+button,select,input{min-height:44px;max-width:100%;box-sizing:border-box}label,small{display:block}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}section,details{min-width:0}button{overflow-wrap:anywhere}
+
+button[data-b012-touch="true"]{outline:4px solid gold}fieldset{min-width:0}button{min-width:44px}
+</style><title>B012 private combined modular rehearsal</title>
+<h1>B012 private combined modular rehearsal</h1><p>Private diagnostic only. Runs the 30 retained B011 mounted regression variants and 13 B012 content publication and rollback variants in separate isolated stores. Do not publish without exact authorization. Touch mode asks for highlighted actions; automatic mode uses scripted preparation. Reload verifies saved records, source identity and replay. B012 action timing measurements assist review; neither mode independently awards acceptance.</p>
+<button id="run" disabled>Automatic preparation</button><button id="touch" disabled>Touch preparation</button><pre id="result" role="status" tabindex="0">Ready</pre><button id="copy">Copy report</button><section id="panel"></section>
+<script>"use strict";
+const modules=Object.create(null),loaded=document.currentScript.textContent,loadedStyle=document.querySelector('style').textContent;
+const spec={"entry":"b012-acceptance.js","manifestPath":"mva-714c48418ce6f148c0fdd0f4ea04302aac117f4db39bff0712cd0b3f2333dc43.json","manifestSha256":"714c48418ce6f148c0fdd0f4ea04302aac117f4db39bff0712cd0b3f2333dc43","pathname":"/StoppingAgaRasusAscent-Playtest/b012-modular-verification.html","resumeKey":"aga-b012-modular-v1","revision":"cbe347111d0f6d4429015c2a08108b561075722d","suite":"b012"};
+const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+const decoder=new TextDecoder('utf-8',{fatal:true}),encoder=new TextEncoder();
+const ensure=(ok,msg)=>{if(!ok)throw Error(msg);};
+const runButton=document.querySelector('#run'),touchButton=document.querySelector('#touch'),status=document.querySelector('#result');
+let bootIdentity,finishBoot;
+const bootReady=new Promise(resolve=>{finishBoot=resolve;});
+async function readDelivery(path){
+ const url=new URL(path,location.href);
+ ensure(url.origin===location.origin&&!url.search&&!url.hash,'Invalid delivery URL');
+ const response=await fetch(url.href,{cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(15000)});
+ ensure(response.ok&&response.url===url.href,'Missing verifier delivery '+path);
+ const raw=new Uint8Array(await response.arrayBuffer());
+ ensure(raw.length>0&&raw.length<=512000,'Verifier delivery size');return raw;
+}
+async function verifiedDelivery(){
+ ensure(location.origin==='https://raynetheredprincess.github.io'&&location.protocol==='https:'&&!location.username&&!location.password&&location.pathname===spec.pathname&&!location.search&&!location.hash,'Open the reviewed HTTPS verifier URL');
+ const page=await readDelivery(location.href),text=decoder.decode(page);
+ const extract=tag=>{const parts=text.split('<'+tag+'>');ensure(parts.length===2&&parts[1].split('</'+tag+'>').length===2,'Verifier delivery markup');return parts[1].split('</'+tag+'>')[0];};
+ ensure(extract('script')===loaded&&extract('style')===loadedStyle,'Loaded verifier differs from delivery');
+ const raw=await readDelivery(spec.manifestPath);
+ ensure(await digest(raw)===spec.manifestSha256,'Manifest identity mismatch');
+ const m=JSON.parse(decoder.decode(raw));
+ ensure(m.schema===1&&m.suite===spec.suite&&m.sourceRevision===spec.revision&&m.maxFileBytes===512000,'Manifest scope mismatch');
+ const seen=new Set(),ordered=[];
+ for(const c of m.chunks){
+  ensure(/^mva-[a-f0-9]{64}\.js$/.test(c.path)&&c.path==='mva-'+c.sha256+'.js'&&!seen.has(c.path)&&c.bytes>0&&c.bytes<=512000,'Invalid chunk descriptor');seen.add(c.path);
+  const data=await readDelivery(c.path);
+  ensure(data.length===c.bytes&&await digest(data)===c.sha256,'Chunk identity mismatch '+c.path);
+  const hashBytes=new Uint8Array(await crypto.subtle.digest('SHA-256',data));
+  const sri='sha256-'+btoa(String.fromCharCode(...hashBytes));ensure(sri===c.integrity,'Chunk SRI mismatch');
+  for(const name of c.modules){ensure(!ordered.includes(name)&&Object.hasOwn(m.compiled,name)&&m.dependencies[name].every(d=>ordered.includes(d)),'Module closure or order mismatch');ordered.push(name);}
+ }
+ ensure(ordered.length===Object.keys(m.compiled).length&&ordered.at(-1)===spec.entry,'Incomplete module closure');
+ return {manifest:m,identity:{sourceRevision:spec.revision,files:ordered.length,moduleManifestSha256:m.moduleManifestSha256,manifestSha256:spec.manifestSha256,scriptSha256:await digest(encoder.encode(loaded)),styleSha256:await digest(encoder.encode(loadedStyle)),pageSha256:await digest(page),pageBytes:page.length,url:location.href,deliveryKind:'mva-v1'}};
+}
+async function modularIdentity(){
+ ensure(await bootReady,'Verifier initialization failed');
+ const {identity}=await verifiedDelivery();ensure(bootIdentity&&JSON.stringify(bootIdentity)===JSON.stringify(identity),'Verifier delivery changed since loading');return identity;
+}
+function loadChunk(c){return new Promise((resolve,reject)=>{
+ const tag=document.createElement('script');tag.src=new URL(c.path,location.href).href;tag.integrity=c.integrity;tag.crossOrigin='anonymous';tag.async=false;
+ const timer=setTimeout(()=>{tag.remove();reject(Error('Verifier script timed out'));},15000);
+ tag.onload=()=>{clearTimeout(timer);resolve();};tag.onerror=()=>{clearTimeout(timer);reject(Error('Verifier script integrity or load failure'));};document.body.append(tag);
+});}
+async function bootModular(){
+ const {manifest,identity}=await verifiedDelivery();bootIdentity=identity;
+ const ordered=[];
+ for(const c of manifest.chunks){await loadChunk(c);ordered.push(...c.modules);ensure(JSON.stringify(Object.keys(modules))===JSON.stringify(ordered),'Module registration mismatch');}
+ Object.freeze(modules);finishBoot(true);modules[spec.entry].bindB012MountedPage(globalThis,modularIdentity);if(!sessionStorage.getItem(spec.resumeKey)){runButton.disabled=false;touchButton.disabled=false;}
+}
+bootModular().catch(e=>{finishBoot(false);runButton.disabled=true;touchButton.disabled=true;status.textContent=JSON.stringify({schema:1,suite:spec.suite,passed:false,acceptanceReady:false,error:String(e)});});
+</script></html>
